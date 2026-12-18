@@ -1,194 +1,46 @@
+import { parseLyrics, parsePlain, textOfLines } from "@/lib/formats/parse";
+import {
+  DEFAULT_SINGERS,
+  firstWordTime,
+  isBackgroundLine,
+  untimedLine,
+  wordSpans,
+  wordsOf,
+  type Line,
+  type Singer,
+  type SyncMode,
+  type Word,
+} from "@/lib/lyrics";
+import type { FetchedLyrics, LyricsCredit } from "@/lib/providers/types";
 import { Model } from "./Model";
 
-export type SyncMode = "line" | "word";
-
-export interface Word {
-  text: string;
-  time: number | null; // tracker entered the word
-  end: number | null; // tracker left the word
-}
-
-export interface Line {
-  text: string;
-  time: number | null; // line start (line mode)
-  words: Word[];
-}
+export type { Line, Singer, SyncMode, Word } from "@/lib/lyrics";
 
 interface LyricsState {
   text: string;
   lines: Line[];
   mode: SyncMode;
+  singers: Singer[];
   uploadedFile?: boolean;
   // Line mode starts at -1, meaning "before the first line".
   activeLine: number;
   tracker: number;
-  // Value to track edit card idx: Current Edit Card: idx | null
-  editCardIndex: number | null
+  editCardIndex: number | null;
+  /** Set when the lyrics were fetched online; shown next to them as the provider asks. */
+  credit?: LyricsCredit;
 }
 
 const startLine = (mode: SyncMode) => (mode === "line" ? -1 : 0);
-
-const toWords = (text: string): Word[] =>
-  text.split(" ").map((word) => ({ text: word, time: null, end: null }));
-
-export const wordSpans = (words: Word[]) => {
-  let offset = 0;
-  return words.map((word) => {
-    const span = { start: offset, end: offset + word.text.length };
-    offset = span.end + 1;
-    return span;
-  });
-};
-
-const parse = (text: string): Line[] => {
-  const rows = text.split("\n").map((row) => row.trim());
-  rows.push("");
-  return rows.map((row) => ({
-    text: row,
-    time: null,
-    words: toWords(row),
-  }));
-};
-
-// ---------------------------------------------------------------------------
-// LRC parsing
-// ---------------------------------------------------------------------------
-
-// Leading line timestamps:  [mm:ss.xx]  [mm:ss:xx]  [mm:ss]
-const LEADING_TIME = /^\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/;
-// Inline word timestamps (enhanced LRC / A2):  <mm:ss.xx>
-const WORD_TIME = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g;
-// [ti:], [ar:], [al:], [by:], [re:], [ve:], [length:], [offset:] - To Ignore
-const METADATA = /^\[(ti|ar|al|by|re|ve|length|offset):.*\]$/i;
-
-const toSeconds = (min: string, sec: string, frac?: string): number => {
-  const ms = frac ? parseInt(frac.padEnd(3, "0"), 10) : 0;
-  return parseInt(min, 10) * 60 + parseInt(sec, 10) + ms / 1000;
-};
-
-/** Returns word-by-word timing when `<mm:ss.xx>` tags are present. */
-const parseWordTimings = (text: string): Word[] | null => {
-  const matches = [...text.matchAll(WORD_TIME)];
-  if (matches.length === 0) return null;
-
-  const words: Word[] = [];
-
-
-  const lead = text.slice(0, matches[0].index!).trim();
-  if (lead) {
-    for (const w of lead.split(/\s+/).filter(Boolean)) {
-      words.push({ text: w, time: null, end: null });
-    }
-  }
-
-  for (let i = 0; i < matches.length; i++) {
-    const m = matches[i];
-    const start = m.index! + m[0].length;
-    const stop = i + 1 < matches.length ? matches[i + 1].index! : text.length;
-    const chunk = text.slice(start, stop).trim();
-    if (!chunk) continue;
-
-    const time = toSeconds(m[1], m[2], m[3]);
-    for (const w of chunk.split(/\s+/).filter(Boolean)) {
-      words.push({ text: w, time, end: null });
-    }
-  }
-
-  // A word ends when the next one begins.
-  for (let i = 0; i < words.length - 1; i++) {
-    if (words[i].time != null) words[i].end = words[i + 1].time ?? null;
-  }
-
-  return words.length > 0 ? words : null;
-};
-
-interface ParsedLrc {
-  lines: Line[];
-  mode: SyncMode;
-}
-
-const parseLrc = (content: string): ParsedLrc => {
-  const rows = content.split(/\r?\n/);
-  const entries: { time: number; text: string; words: Word[] | null }[] = [];
-
-  let offsetMs = 0;
-  let hasWordTiming = false;
-
-  for (const raw of rows) {
-    const row = raw.trim();
-    if (!row) continue;
-
-    // [offset:±ms] — added to every timestamp (positive = later) - Need to verify
-    const offsetMatch = row.match(/^\[offset:\s*([+-]?\d+)\s*\]$/i);
-    if (offsetMatch) {
-      offsetMs = parseInt(offsetMatch[1], 10);
-      continue;
-    }
-
-    const times: number[] = [];
-    let rest = row;
-    let m: RegExpMatchArray | null;
-    while ((m = rest.match(LEADING_TIME))) {
-      times.push(toSeconds(m[1], m[2], m[3]));
-      rest = rest.slice(m[0].length);
-    }
-
-    if (times.length === 0) continue;
-
-    const words = parseWordTimings(rest);
-    if (words) hasWordTiming = true;
-
-    const text = words
-      ? rest.replace(WORD_TIME, "").replace(/\s+/g, " ").trim()
-      : rest.trim();
-
-    for (const t of times) {
-      entries.push({ time: t, text, words });
-    }
-  }
-
-  if (entries.length === 0) {
-    const plain = rows
-      .map((r) => r.trim())
-      .filter((r) => r && !METADATA.test(r))
-      .join("\n");
-    return { lines: parse(plain), mode: "line" };
-  }
-
-  entries.sort((a, b) => a.time - b.time);
-
-  const offset = offsetMs / 1000;
-  const shift = (n: number) => Math.max(0, n + offset);
-
-  const lines: Line[] = entries.map(({ time, text, words }) => ({
-    text,
-    time: shift(time),
-    words: words
-      ? words.map((w) => ({
-          text: w.text,
-          time: w.time == null ? null : shift(w.time),
-          end: w.end == null ? null : shift(w.end),
-        }))
-      : toWords(text),
-  }));
-
-  lines.push({ text: "", time: null, words: [] });
-
-  return { lines, mode: hasWordTiming ? "word" : "line" };
-};
-
-// ---------------------------------------------------------------------------
-// Model
-// ---------------------------------------------------------------------------
 
 const initialState: LyricsState = {
   text: "",
   lines: [],
   mode: "line",
+  singers: DEFAULT_SINGERS,
   uploadedFile: false,
   activeLine: -1,
   tracker: 0,
-  editCardIndex: null
+  editCardIndex: null,
 };
 
 export class Lyrics extends Model<LyricsState> {
@@ -200,86 +52,47 @@ export class Lyrics extends Model<LyricsState> {
     return this.state.text.trim() !== "";
   }
 
-  /**
-   * Loads an .lrc / .txt lyrics file.
-   * Resolves with the detected sync mode: "word" when the file contains
-   * `<mm:ss.xx>` word timestamps, "line" otherwise.
-   */
-  load = (file: File): Promise<SyncMode> => {
+  /** Loads an .lrc, .ttml or .txt file. Resolves with the detected mode: "word" when words are timed. */
+  load = async (file: File): Promise<SyncMode> => {
     this.unload();
+    this.loadText(await file.text());
+    return this.state.mode;
+  };
 
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
+  /** Takes synced lyrics (LRC or TTML) as they are. Returns false for plain text, which the caller types in. */
+  onPasted = (content: string): boolean => {
+    const parsed = parseLyrics(content);
+    if (!parsed.isSynced) return false;
+    this.loadText(content);
+    return true;
+  };
 
-      reader.onload = (e) => {
-        const content = e.target?.result;
-        if (typeof content !== "string") {
-          reject(new Error("Lyrics file could not be read as text."));
-          return;
-        }
+  /** Lyrics fetched online replace the current ones, keeping their timing, singers and credit. */
+  useFetched = (fetched: FetchedLyrics) => this.loadText(fetched.content, fetched.credit);
 
-        const { lines, mode } = parseLrc(content);
-        const body =
-          lines.length > 0 && lines[lines.length - 1].text === ""
-            ? lines.slice(0, -1)
-            : lines;
-
-        this.setState({
-          text: body.map((l) => l.text).join("\n"),
-          lines,
-          mode,
-          uploadedFile: true,
-          activeLine: startLine(mode),
-          tracker: 0,
-        });
-
-        resolve(mode);
-      };
-
-      reader.onerror = () =>
-        reject(reader.error ?? new Error("Lyrics file could not be read."));
-
-      reader.readAsText(file);
+  /** Any lyrics text: synced lyrics keep their timing and singers. */
+  loadText = (content: string, credit?: LyricsCredit) => {
+    const { lines, mode, singers } = parseLyrics(content);
+    this.setState({
+      credit,
+      text: textOfLines(lines),
+      lines,
+      mode,
+      singers,
+      uploadedFile: true,
+      activeLine: startLine(mode),
+      tracker: 0,
     });
   };
 
-  onPasted = (content: string): boolean => {
-    const { lines, mode } = parseLrc(content);
-    // If this passess -> Lyrics is synced
-    if(lines.some((l) => l.time !== null)) {
-      const body =
-          lines.length > 0 && lines[lines.length - 1].text === ""
-            ? lines.slice(0, -1)
-            : lines;
-      this.setState({
-          text: body.map((l) => l.text).join("\n"),
-          lines,
-          mode,
-          uploadedFile: true, // Treat as file for now :-)
-          activeLine: startLine(mode),
-          tracker: 0,
-      });
-
-      return true;
-    }
-    return false;
-  }
-
   unload = () => {
-    this.setState({
-      text: "",
-      lines: [],
-      mode: "line",
-      uploadedFile: false,
-      activeLine: -1,
-      tracker: 0,
-    });
+    this.setState({ ...initialState });
   };
 
   setText = (text: string) => {
     this.setState({
       text,
-      lines: parse(text),
+      lines: parsePlain(text),
       activeLine: startLine(this.state.mode),
       tracker: 0,
     });
@@ -312,54 +125,25 @@ export class Lyrics extends Model<LyricsState> {
 
   getLineSiblings = (index: number): { prev: Line | null; next: Line | null } | null => {
     const { lines } = this.state;
-    if (lines.length === 0) return null;
     if (index < 0 || index > lines.length - 1) return null;
-
-    const isReal = (l: Line | undefined): Line | null =>
-      l && l.text !== "" ? l : null;
-
-    return {
-      prev: isReal(lines[index - 1]),
-      next: isReal(lines[index + 1]),
-    };
+    const real = (l: Line | undefined) => (l && l.text !== "" ? l : null);
+    return { prev: real(lines[index - 1]), next: real(lines[index + 1]) };
   };
 
-  // getIndexBasedOnDuration = (position: number): number => {
-  //   const { lines } = this.state;
-  //   let idx = -1;
-  //   for (let i = 0; i < lines.length; i++) {
-  //     const t = lines[i].time;
-  //     if (t == null) continue;
-  //     if (t <= position) idx = i;
-  //     else break;
-  //   }
-  //   return idx; 
-  // };
-    getIndexBasedOnDuration = (position: number, isWordByWord: boolean = false): number => {
-    const { lines } = this.state;
+  /** Index of the last line that has started by `position`, or -1. */
+  getIndexBasedOnDuration = (position: number, isWordByWord = false): number => {
     let idx = -1;
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-
-      let t = line.time;
-      if (t == null && isWordByWord) {
-        const firstTimedWord = line.words?.find((w) => w.time != null);
-        t = firstTimedWord?.time ?? null;
-      }
-
-      if (t == null) continue;
-      if (t <= position) idx = i;
-      else break;
-    }
+    this.state.lines.forEach((line, i) => {
+      const start = line.time ?? (isWordByWord ? firstWordTime(line) : null);
+      if (start != null && start <= position) idx = i;
+    });
     return idx;
   };
 
-  // set Edit Card index
   setEditCardIndex = (idx: number | null) => {
-    this.setState({
-      editCardIndex: idx
-    })
-  }
+    this.setState({ editCardIndex: idx });
+  };
+
   // --- Word-by-word ---
 
   // Moves the tracker to `pos`: words it enters get a start, words it leaves get an end.
@@ -384,17 +168,12 @@ export class Lyrics extends Model<LyricsState> {
   };
 
   resetWordByWord = () => {
-    const { activeLine, lines } = this.state;
-    const words = lines[activeLine]?.words ?? [];
-
-    const hasTimestamps = words.some((w) => w.time != null || w.end != null);
-    if (!hasTimestamps) return;
-
-    this.updateLine(activeLine, (line) => ({
+    const words = this.state.lines[this.state.activeLine]?.words ?? [];
+    if (!words.some((w) => w.time != null || w.end != null)) return;
+    this.updateLine(this.state.activeLine, (line) => ({
       ...line,
       words: line.words.map((word) => ({ ...word, time: null, end: null })),
     }));
-
     this.setState({ tracker: 0 });
   };
 
@@ -406,70 +185,128 @@ export class Lyrics extends Model<LyricsState> {
     this.setState({ activeLine: activeLine + 1, tracker: 0 });
   };
 
-  adjustLine = (index: number, timeToAdjust: number, updatedLyrics?: string, updateLyrics?: boolean) => {
-    if(updateLyrics && updateLyrics) {
-      this.updateLine(index, (line) => ({...line, text: updatedLyrics || ""}));
-      return;
-    }
-    this.updateLine(index, (line) =>
-      line.time == null ? line : { ...line, time: line.time + timeToAdjust },
-    );
+  /** Shifts a stamped line by `delta` seconds and makes it active. */
+  adjustLine = (index: number, delta: number) => {
+    this.updateLine(index, (line) => (line.time == null ? line : { ...line, time: line.time + delta }));
     this.setState({ activeLine: index });
   };
 
-  // update here referes to insertion or removal
-  // Insert after given index or remove after given index
+  renameLine = (index: number, text: string) => {
+    this.updateLine(index, (line) => ({
+      ...line,
+      text,
+      words: wordsOf(text).map((w) => ({ ...w, background: isBackgroundLine(line) || undefined })),
+    }));
+  };
+
+  /** Inserts, duplicates or removes the line below `index`. */
   upsertLine = (index: number, text: string, update?: "insert" | "remove" | "duplicate") => {
     const lines = [...this.state.lines];
-
-    if(update && update == "duplicate") {
-      text = lines[index].text;
-    }
-
     const hasSentinel = lines.length > 0 && lines[lines.length - 1].text === "";
     const body = hasSentinel ? lines.slice(0, -1) : lines;
-    const sentinel: Line = hasSentinel
-      ? lines[lines.length - 1]
-      : { text: "", time: null, words: [] };
+    const sentinel = hasSentinel ? lines[lines.length - 1] : untimedLine("");
 
-    const makeLine = (): Line => ({
-      text,
-      time: null,
-      words: toWords(text),
-    });
-
-    if (update === "insert" || update === "duplicate") {
-      body.splice(index + 1, 0, makeLine());
+    if (update === "insert") {
+      body.splice(index + 1, 0, untimedLine(text));
+    } else if (update === "duplicate") {
+      if (!body[index]) return;
+      body.splice(index + 1, 0, { ...untimedLine(body[index].text), singer: body[index].singer });
     } else if (update === "remove") {
       if (index + 1 < body.length) body.splice(index + 1, 1);
-    } else {
-      const prev = body[index];
-      if (prev) {
-        body[index] = { ...prev, text, words: makeLine().words };
-      } else {
-        body.push(makeLine());
-      }
     }
 
+    this.setState({ lines: [...body, sentinel], text: textOfLines([...body, sentinel]) });
+  };
+
+  // --- Word-by-word, holding a button: press when a word starts, release when it ends ---
+
+  /** The word the next press will stamp, or null once the line is done. */
+  nextHeldWord = (state = this.state): number | null => {
+    const index = state.lines[state.activeLine]?.words.findIndex((w) => w.end == null) ?? -1;
+    return index < 0 ? null : index;
+  };
+
+  holdStart = (time: number) => {
+    const index = this.nextHeldWord();
+    if (index == null) return;
+    const { start, end } = wordSpans(this.state.lines[this.state.activeLine].words)[index];
+    this.updateWord(index, (w) => ({ ...w, time, end: null }));
+    this.setState({ tracker: start + (end - start) / 2 });
+  };
+
+  /** Ends the held word; after the line's last word, moves to the next line. */
+  holdEnd = (time: number) => {
+    const { activeLine, lines } = this.state;
+    const index = this.nextHeldWord();
+    if (index == null) return;
+    const word = lines[activeLine].words[index];
+    if (word.time == null) return;
+    this.updateWord(index, (w) => ({ ...w, end: time > w.time! ? time : w.time! + 0.05 }));
+    this.setState({ tracker: wordSpans(lines[activeLine].words)[index].end });
+    if (index === lines[activeLine].words.length - 1 && activeLine < lines.length - 1) {
+      this.setState({ activeLine: activeLine + 1, tracker: 0 });
+    }
+  };
+
+  /** Clears the last stamped word, stepping back to the previous line when this one has none. */
+  undoHold = () => {
+    const { activeLine, lines } = this.state;
+    const words = lines[activeLine]?.words ?? [];
+    const last = words.map((w) => w.time != null).lastIndexOf(true);
+    if (last < 0) {
+      if (activeLine === 0) return;
+      this.setState({ activeLine: activeLine - 1 });
+      if (lines[activeLine - 1].words.some((w) => w.time != null)) this.undoHold();
+      return;
+    }
+    this.updateWord(last, (w) => ({ ...w, time: null, end: null }));
+    this.setState({ tracker: wordSpans(words)[last].start });
+  };
+
+  private updateWord(index: number, update: (word: Word) => Word) {
+    this.updateLine(this.state.activeLine, (line) => ({
+      ...line,
+      words: line.words.map((w, i) => (i === index ? update(w) : w)),
+    }));
+  }
+
+  /** Moves every stamp by `delta` seconds, for lyrics that are all a little early or late. */
+  shiftAll = (delta: number) => {
+    const move = (t: number | null) => (t == null ? null : Math.max(0, t + delta));
     this.setState({
-      lines: [...body, sentinel],
-      text: body.map((l) => l.text).join("\n"),
+      lines: this.state.lines.map((line) => ({
+        ...line,
+        time: move(line.time),
+        words: line.words.map((w) => ({ ...w, time: move(w.time), end: move(w.end) })),
+      })),
     });
   };
 
-  private updateLine(index: number, update: (line: Line) => Line) {
-    this.setState({
-      lines: this.state.lines.map((line, i) =>
-        i === index ? update(line) : line,
-      ),
+  // --- Singers and background vocals ---
+
+  tagSinger = (index: number, singer: string | undefined) => {
+    this.updateLine(index, (line) => ({ ...line, singer }));
+  };
+
+  toggleBackground = (index: number) => {
+    this.updateLine(index, (line) => {
+      const background = !isBackgroundLine(line);
+      return { ...line, words: line.words.map((w) => ({ ...w, background: background || undefined })) };
     });
+  };
+
+  renameSinger = (id: string, name: string) => {
+    this.setState({ singers: this.state.singers.map((s) => (s.id === id ? { ...s, name } : s)) });
+  };
+
+  private updateLine(index: number, update: (line: Line) => Line) {
+    this.setState({ lines: this.state.lines.map((line, i) => (i === index ? update(line) : line)) });
   }
 
-  // word mode: jump to a line without touching any timestamps - Song seek should be handled near Caller
+  // Word mode: jump to a line without touching any timestamps. The caller seeks the song.
   goToLine = (index: number) => {
     const { lines } = this.state;
     if (lines.length === 0) return;
-    const clamped = Math.max(0, Math.min(index, lines.length - 1));
-    this.setState({ activeLine: clamped, tracker: 0 });
+    this.setState({ activeLine: Math.max(0, Math.min(index, lines.length - 1)), tracker: 0 });
   };
 }

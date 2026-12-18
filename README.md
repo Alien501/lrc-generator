@@ -10,6 +10,15 @@
 - **Sync Lyrics**: Synchronize lyrics with audio playback in real time.
 - **Download LRC**: Export synchronized lyrics as an `.lrc` file for use with media players.
 
+## New
+
+- **Fetch lyrics** from [LRC.RED](https://lrc.red), [Unison](https://unison.betterlyrics.org) and [LRCLIB](https://lrclib.net): use them as a starting point or download them as they are. Credits are shown next to the lyrics.
+- **TTML** (Apple Music / Better Lyrics) import and export, with singers, background vocals and syllables. **SRT** export for lyric videos.
+- **Hold to sync** word by word: hold a button (or Space) while each word is sung.
+- **Tap timing**: calibrate your reaction time in Settings; every stamp is corrected by it.
+- **Karaoke preview** with duets, background vocals, tap to seek and shift-all timing.
+- **Share lyrics cards**: pick lines, blurred album art, square or story.
+
 ## Technologies Used
 
 - **React**: For building the user interface.

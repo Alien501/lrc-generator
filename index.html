@@ -2,83 +2,96 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    <!-- Primary Meta Tags -->
-    <title>LRC Generator - Free Online Lyrics Synchronization Tool</title>
-    <meta name="title" content="LRC Generator - Free Online Lyrics Synchronization Tool" />
-    <meta name="description" content="Create synchronized lyrics files (.lrc) for your music. Paste lyrics, sync with audio playback, and download professional LRC files. Free, easy-to-use web application." />
-    <meta name="keywords" content="LRC generator, lyrics synchronization, music lyrics, LRC file, karaoke, music player, lyrics editor, audio sync" />
+    <title>LRC Generator — Free LRC &amp; TTML Lyrics Maker with Word-by-Word Sync</title>
+    <meta name="description" content="Sync lyrics to any song in your browser. Fetch lyrics from LRCLIB, LRC.RED and Unison, sync line by line or word by word, tag duets, and export LRC, TTML or SRT. Free, no sign-up." />
+    <meta name="keywords" content="LRC generator, LRC maker, lyrics sync, synced lyrics, word by word lyrics, enhanced LRC, TTML lyrics, Apple Music lyrics, Better Lyrics, karaoke lyrics maker, SRT lyrics, lyric video subtitles, LRCLIB" />
     <meta name="author" content="Alien501" />
-    <meta name="robots" content="index, follow" />
-    <meta name="language" content="English" />
-    <meta name="revisit-after" content="7 days" />
-    
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://lrc-gen.alien501.in//" />
-    <meta property="og:title" content="LRC Generator - Free Online Lyrics Synchronization Tool" />
-    <meta property="og:description" content="Create synchronized lyrics files (.lrc) for your music. Paste lyrics, sync with audio playback, and download professional LRC files. Free, easy-to-use web application." />
-    <meta property="og:image" content="https://lrc-gen.alien501.in//screenshot/image.png" />
-    <meta property="og:site_name" content="LRC Generator" />
-    <meta property="og:locale" content="en_US" />
-    
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://lrc-gen.alien501.in//" />
-    <meta property="twitter:title" content="LRC Generator - Free Online Lyrics Synchronization Tool" />
-    <meta property="twitter:description" content="Create synchronized lyrics files (.lrc) for your music. Paste lyrics, sync with audio playback, and download professional LRC files. Free, easy-to-use web application." />
-    <meta property="twitter:image" content="https://lrc-gen.alien501.in//screenshot/image.png" />
-    
-    <!-- Additional SEO Meta Tags -->
-    <meta name="theme-color" content="#000000" />
-    <meta name="msapplication-TileColor" content="#000000" />
-    <meta name="application-name" content="LRC Generator" />
-    
-    <!-- Canonical URL -->
-    <link rel="canonical" href="https://lrc-gen.alien501.in//" />
-    
-    <!-- PWA Manifest -->
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://lrc-gen.alien501.in/" />
+
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
-    
-    <!-- Preload critical resources -->
-    <link rel="preload" href="/src/assets/fonts/satoshi.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preload" href="/me.jpg" as="image" />
-    
-    <!-- DNS prefetch for external resources -->
-    <link rel="dns-prefetch" href="//img.buymeacoffee.com" />
-    <link rel="dns-prefetch" href="//github.com" />
-    <link rel="dns-prefetch" href="//www.linkedin.com" />
-    <link rel="dns-prefetch" href="//t.me" />
-    
-    <!-- Structured Data -->
+    <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="application-name" content="LRC Generator" />
+    <meta name="apple-mobile-web-app-title" content="LRC Generator" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LRC Generator" />
+    <meta property="og:url" content="https://lrc-gen.alien501.in/" />
+    <meta property="og:title" content="LRC Generator — Sync lyrics to any song, word by word" />
+    <meta property="og:description" content="Free in-browser lyrics syncing: fetch lyrics, sync line by line or word by word, tag duets, export LRC, TTML or SRT." />
+    <meta property="og:image" content="https://lrc-gen.alien501.in/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="LRC Generator: sync lyrics to any song, word by word" />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LRC Generator — Sync lyrics to any song, word by word" />
+    <meta name="twitter:description" content="Free in-browser lyrics syncing: fetch lyrics, sync line by line or word by word, tag duets, export LRC, TTML or SRT." />
+    <meta name="twitter:image" content="https://lrc-gen.alien501.in/og-image.png" />
+    <meta name="twitter:image:alt" content="LRC Generator: sync lyrics to any song, word by word" />
+
+    <link rel="preconnect" href="https://lrclib.net" crossorigin />
+    <link rel="preconnect" href="https://lrc.red" crossorigin />
+    <link rel="preconnect" href="https://unison.betterlyrics.org" crossorigin />
+
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "LRC Generator",
-      "description": "Free online tool for creating synchronized lyrics files (.lrc) for music",
-      "url": "https://lrc-gen.alien501.in//",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "Web Browser",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "author": {
-        "@type": "Person",
-        "name": "Alien501"
-      },
-      "featureList": [
-        "Paste and edit lyrics",
-        "Real-time audio synchronization",
-        "Export to LRC format",
-        "Line-by-line and word-by-word sync modes",
-        "Free to use"
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://lrc-gen.alien501.in/#website",
+          "url": "https://lrc-gen.alien501.in/",
+          "name": "LRC Generator",
+          "inLanguage": "en"
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://lrc-gen.alien501.in/#app",
+          "name": "LRC Generator",
+          "url": "https://lrc-gen.alien501.in/",
+          "image": "https://lrc-gen.alien501.in/og-image.png",
+          "description": "Free in-browser tool to sync lyrics to any song and export LRC, TTML or SRT, with word-by-word timing, duets and lyrics search.",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "Any (web browser)",
+          "browserRequirements": "Requires JavaScript and a modern browser",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "featureList": [
+            "Fetch lyrics from LRCLIB, LRC.RED and Unison",
+            "Line-by-line and word-by-word sync",
+            "Hold-to-sync and slide-to-sync for words",
+            "Reaction-time calibration",
+            "Duet singers and background vocals",
+            "Export enhanced LRC, TTML (Apple Music / Better Lyrics) and SRT",
+            "Karaoke preview",
+            "Shareable lyric cards",
+            "Dark mode"
+          ],
+          "author": {
+            "@type": "Person",
+            "name": "Alien501",
+            "url": "https://github.com/Alien501",
+            "sameAs": ["https://github.com/Alien501", "https://www.linkedin.com/in/vignesh501"]
+          },
+          "isPartOf": { "@id": "https://lrc-gen.alien501.in/#website" }
+        }
       ]
     }
+    </script>
+    <script>
+      try {
+        var theme = JSON.parse(localStorage.getItem("lrc-generator:settings") || "{}").theme || "system";
+        var dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+      } catch (e) {}
     </script>
   </head>
   <body>

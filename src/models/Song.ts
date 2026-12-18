@@ -1,4 +1,5 @@
 import { Howl } from "howler";
+import { readSongTags } from "@/lib/songTags";
 import { Model } from "./Model";
 
 interface SongState {
@@ -7,6 +8,10 @@ interface SongState {
     position: number;
     duration: number;
     playbackRate: number;
+    title: string;
+    artist: string;
+    /** Object URL of the cover art from the file's tags. */
+    coverUrl: string | null;
 }
 
 const initialState: SongState = {
@@ -14,7 +19,10 @@ const initialState: SongState = {
     playing: false,
     position: 0,
     duration: 0,
-    playbackRate: 1
+    playbackRate: 1,
+    title: "",
+    artist: "",
+    coverUrl: null,
 };
 
 export class Song extends Model<SongState> {
@@ -24,10 +32,6 @@ export class Song extends Model<SongState> {
 
     constructor() {
         super(initialState);
-    }
-
-    searchForLyricsOnline() {
-        window.open(`https://google.com/search?q=${this.baseName} Song Lyrics`)
     }
 
     get name() {
@@ -63,8 +67,19 @@ export class Song extends Model<SongState> {
         });
 
         this.howl = howl;
-        this.setState({ ...initialState, file });
+        this.setState({ ...initialState, file, title: this.baseName });
+        this.readTags(file);
     };
+
+    private async readTags(file: File) {
+        const tags = await readSongTags(file);
+        if (this.state.file !== file) return;
+        this.setState({
+            title: tags.title || this.baseName,
+            artist: tags.artist ?? "",
+            coverUrl: tags.cover ? URL.createObjectURL(tags.cover) : null,
+        });
+    }
 
     play = () => {
         if (!this.howl || this.state.playing) return;
@@ -122,5 +137,6 @@ export class Song extends Model<SongState> {
         this.howl = null;
         if (this.url) URL.revokeObjectURL(this.url);
         this.url = null;
+        if (this.state.coverUrl) URL.revokeObjectURL(this.state.coverUrl);
     }
 }

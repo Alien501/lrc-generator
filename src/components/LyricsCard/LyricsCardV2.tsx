@@ -1,9 +1,8 @@
-import { lyrics, song } from "@/models";
+import { isBackgroundLine, lyrics, song } from "@/models";
+import { Icon } from "@/components/icons/Icon";
 import { useEffect, useRef } from "react";
 import { ButtonGroup } from "../ui/button-group";
 import { Button } from "../ui/button";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft, ArrowRight } from "@hugeicons/core-free-icons";
 import { formatLrcTime } from "@/lib/time";
 import { Input } from "../ui/input";
 
@@ -15,6 +14,8 @@ interface LyricsCardProps {
 }
 
 export default function LyricsCardV2({ text, time = null, isActive, index }: LyricsCardProps) {
+  const singerName = lyrics.use((l) => l.singers.find((s) => s.id === l.lines[index]?.singer)?.name);
+  const background = lyrics.use((l) => (l.lines[index] ? isBackgroundLine(l.lines[index]) : false));
   const editCardIndex: number | null = lyrics.use((l) => l.editCardIndex);
   const songDuration = song.use((s) => s.duration);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -75,7 +76,7 @@ export default function LyricsCardV2({ text, time = null, isActive, index }: Lyr
   }
 
   const onLyricsEdited = (e: React.ChangeEvent<HTMLInputElement>) => {
-    lyrics.adjustLine(index, 0, e.target.value, true);
+    lyrics.renameLine(index, e.target.value);
   };
 
   return (
@@ -83,7 +84,7 @@ export default function LyricsCardV2({ text, time = null, isActive, index }: Lyr
       onDoubleClick={() => lyrics.setEditCardIndex(index)}
       onClick={onCardClicked}
       ref={cardRef}
-      className={`hover:cursor-pointer min-h-15 flex items-center justify-between px-2 py-4 bg-white border-2 rounded-sm duration-300 ease-in-out ${isActive ? " border-zinc-400" : "border-zinc-50"} hover:bg-zinc-100`}
+      className={`hover:cursor-pointer min-h-15 flex items-center justify-between px-2 py-4 bg-card border-2 rounded-sm duration-300 ease-in-out ${isActive ? "border-muted-foreground/50" : "border-card"} hover:bg-muted`}
     >
       {
         (editCardIndex != null && editCardIndex == index) ?
@@ -96,7 +97,8 @@ export default function LyricsCardV2({ text, time = null, isActive, index }: Lyr
         />
         :
         <div>
-          <p className="text-sm font-semibold">{text}</p>
+          {singerName && <p className="text-[11px] font-bold text-muted-foreground">{singerName}</p>}
+          <p className={background ? "text-[13px] font-semibold italic text-muted-foreground" : "text-sm font-semibold"}>{text}</p>
         </div>
       }
       <div>
@@ -107,17 +109,17 @@ export default function LyricsCardV2({ text, time = null, isActive, index }: Lyr
               onDoubleClick={(e) => e.stopPropagation()}
               variant="secondary"
             >
-              <HugeiconsIcon icon={ArrowLeft} />
+              <Icon name="chevron-left" />
             </Button>
             <Button variant="ghost" disabled>
-              <p>{formatLrcTime(time)}</p>
+              <p className="font-mono tabular-nums">{formatLrcTime(time)}</p>
             </Button>
             <Button
               onClick={(e) => {e.stopPropagation(); adjustLyricTimeStamp(0.05)}}
               onDoubleClick={(e) => e.stopPropagation()}
               variant="secondary"
             >
-              <HugeiconsIcon icon={ArrowRight} />
+              <Icon name="chevron-right" />
             </Button>
           </ButtonGroup>
         ): (

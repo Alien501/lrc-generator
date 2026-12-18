@@ -1,6 +1,9 @@
 import { useState, FormEvent, ChangeEvent, useId } from "react";
 import { lyrics, resetSession, song } from "@/models";
-import { buildLrc, downloadText, type LrcMeta } from "@/lib/lrc";
+import { downloadText } from "@/lib/download";
+import { EXPORT_FORMATS, mimeTypeOf, renderLyrics, type ExportFormat } from "@/lib/formats/export";
+import type { LrcMeta } from "@/lib/formats/lrc";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,15 +54,17 @@ const SaveCard = ({ trigger }: { trigger: React.JSX.Element }) => {
     by: "",
   });
 
+  const [format, setFormat] = useState<ExportFormat>("lrc");
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setMeta({ ...meta, [e.target.name]: e.target.value });
   };
 
+  const render = () => renderLyrics(format, lyrics.getState(), meta, songDuration);
+
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const { lines, mode } = lyrics.getState();
-    const fileName = `${song.baseName || "lyrics"}.lrc`;
-    downloadText(buildLrc(lines, mode, meta), fileName);
+    downloadText(render(), `${song.baseName || "lyrics"}.${format}`, mimeTypeOf(format));
   };
 
   const onSyncAnother = () => {
@@ -67,11 +72,7 @@ const SaveCard = ({ trigger }: { trigger: React.JSX.Element }) => {
     window.location.pathname = "/";
   };
 
-  const onCopy = () => {
-    const { lines, mode } = lyrics.getState();
-    const lrcContent = buildLrc(lines, mode, meta);
-    copyToClipboard(lrcContent);
-  }
+  const onCopy = () => copyToClipboard(render());
 
   return (
     <Dialog>
@@ -82,8 +83,23 @@ const SaveCard = ({ trigger }: { trigger: React.JSX.Element }) => {
           <DialogTitle>Save/Download</DialogTitle>
         </DialogHeader>
 
+        <ButtonGroup className="w-full">
+          {EXPORT_FORMATS.map(({ id, label }) => (
+            <Button
+              key={id}
+              type="button"
+              className="flex-1 rounded-sm"
+              variant={id === format ? "default" : "secondary"}
+              onClick={() => setFormat(id)}
+            >
+              {label}
+            </Button>
+          ))}
+        </ButtonGroup>
+        <p className="text-xs text-muted-foreground">{EXPORT_FORMATS.find((f) => f.id === format)?.about}</p>
+
         <form id={formId} onSubmit={handleSubmit} className="space-y-4">
-          {fields.map((field) => (
+          {format === "lrc" && fields.map((field) => (
             <div key={field.name} className="grid gap-2">
               <Label htmlFor={field.name}>{field.label}</Label>
               <Input

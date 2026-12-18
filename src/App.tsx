@@ -3,7 +3,7 @@ import './App.css'
 import Modal from './components/modal/modal'
 import { Analytics } from "@vercel/analytics/react"
 import { MainPage } from './pages/Main'
-import { Toaster } from 'sonner'
+import { Toaster } from './components/ui/sonner'
 import LineByLineV2 from './components/LineByLine/LineByLineV2'
 import WordByWordSyncV2 from './components/WordByWord/WordByWordSyncV2'
 import NotFound from './components/NotFound/NotFound'

@@ -1,14 +1,16 @@
-import { lyrics, song } from "@/models";
+import { lyrics } from "@/models";
 import { Button } from "../ui/button";
 import { ButtonGroup } from "../ui/button-group";
 import { Card, CardContent, CardHeader } from "../ui/card";
 import { Textarea } from "../ui/textarea";
 import { copyToClipboard, readFromClipboard } from "@/lib/utils";
+import CreditLine from "../Credit/CreditLine";
+import FetchLyricsDialog from "../FetchLyrics/FetchLyricsDialog";
 
 export default function LyricInput() {
-    const searchForLyricsOnline = () => song.searchForLyricsOnline();
     const lyricsText = lyrics.use((s) => s.text);
     const uploadedFile = lyrics.use((l) => l.uploadedFile);
+    const credit = lyrics.use((l) => l.credit);
 
 
     const applyPastedContent = (content: string) => {
@@ -31,7 +33,7 @@ export default function LyricInput() {
     const disableButtons = lyricsText.trim().length == 0;
 
     return(
-        <Card className="w-86 rounded-sm bg-white border border-zinc-200 shadow-none h-95 gap-y-2">
+        <Card className="w-86 rounded-sm bg-card border border-border shadow-none h-95 gap-y-2">
             <CardHeader className="flex justify-between items-center">
                 <ButtonGroup className="rounded-sm">
                     <Button onClick={pasteFromClipboard} className="text-xs font-medium rounded-sm" variant="secondary">
@@ -45,9 +47,9 @@ export default function LyricInput() {
                     </Button>
                 </ButtonGroup>
                 <ButtonGroup>
-                    <Button onClick={searchForLyricsOnline} className="text-xs font-medium rounded-sm" variant="default">
-                        Search Online
-                    </Button>
+                    <FetchLyricsDialog
+                        trigger={<Button className="text-xs font-medium rounded-sm" variant="default">Fetch Lyrics</Button>}
+                    />
                 </ButtonGroup>
             </CardHeader>
             <CardContent>
@@ -55,9 +57,10 @@ export default function LyricInput() {
                     onPaste={handlePaste}
                     onChange={(e) => onLyricsChange(e.target.value)}
                     value={lyricsText}
-                    className="rounded-sm h-78"
+                    className={`rounded-sm ${credit ? "h-72" : "h-78"}`}
                     placeholder="Enter Your Lyrics Here"
                 />
+                {credit && <CreditLine credit={credit} className="mt-1.5" />}
             </CardContent>
         </Card>   
     )

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/icons/Icon";
 import {
   Card,
   CardContent,
@@ -9,12 +10,6 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  LaptopIssueIcon,
-  Home01Icon,
-  ArrowLeft01Icon,
-} from "@hugeicons/core-free-icons";
 
 export default function NotFound() {
   return (
@@ -26,7 +21,7 @@ export default function NotFound() {
       <Card className="relative z-10 w-full max-w-md border-border/60 bg-card/80 backdrop-blur-sm">
         <CardHeader className="items-center text-center">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-            <HugeiconsIcon icon={LaptopIssueIcon} size={28} strokeWidth={1.5} />
+            <Icon name="laptop-issue" className="size-7" />
           </div>
           <Badge variant="outline" className="mb-2 font-mono text-xs">
             [??:??.???]
@@ -56,11 +51,7 @@ export default function NotFound() {
             className="w-full group"
             onClick={() => (window.location.href = "/")}
           >
-            <HugeiconsIcon
-              icon={Home01Icon}
-              size={16}
-              className="mr-2 transition-transform group-hover:scale-110"
-            />
+            <Icon name="home" className="mr-2 transition-transform group-hover:scale-110 size-4" />
             Back to Studio
           </Button>
           <Button
@@ -68,11 +59,7 @@ export default function NotFound() {
             className="w-full group"
             onClick={() => window.history.back()}
           >
-            <HugeiconsIcon
-              icon={ArrowLeft01Icon}
-              size={16}
-              className="mr-2 transition-transform group-hover:-translate-x-1"
-            />
+            <Icon name="chevron-left" className="mr-2 transition-transform group-hover:-translate-x-1 size-4" />
             Go Back
           </Button>
         </CardFooter>

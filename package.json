@@ -7,13 +7,13 @@
     "dev": "vite --host",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@fontsource-variable/inter": "^5.3.0",
-    "@hugeicons/core-free-icons": "^4.3.5",
-    "@hugeicons/react": "^1.1.10",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@radix-ui/react-slot": "^1.2.3",
     "@tailwindcss/vite": "^4.3.3",
     "@vercel/analytics": "^1.4.1",
@@ -21,8 +21,7 @@
     "clsx": "^2.1.1",
     "cn": "^0.5.0",
     "howler": "^2.2.4",
-    "lucide-react": "^0.513.0",
-    "next-themes": "^0.4.6",
+    "music-metadata": "^13.6.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.1.1",
@@ -44,10 +43,12 @@
     "eslint-plugin-react-hooks": "^5.0.0",
     "eslint-plugin-react-refresh": "^0.4.16",
     "globals": "^15.14.0",
+    "jsdom": "^31.3.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^4.3.3",
     "typescript": "~5.6.2",
     "typescript-eslint": "^8.18.2",
-    "vite": "^6.0.5"
+    "vite": "^6.0.5",
+    "vitest": "^5.1.2"
   }
 }

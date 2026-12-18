@@ -1,14 +1,8 @@
 import { Button } from "../ui/button";
-// import { PlayIcon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/icons/Icon";
 import { Progress } from "../ui/progress";
 import { song } from "@/models";
-import { PauseIcon, PlayIcon } from "../icons/icons";
 import { formatClock } from "@/lib/time";
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  GoBackward5SecIcon,
-  GoForward5SecIcon,
-} from "@hugeicons/core-free-icons";
 import { useEffect, useRef, useState } from "react";
 import { ButtonGroup } from "../ui/button-group";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
@@ -89,11 +83,11 @@ export default function MusicPlayer() {
       <div>
         <Button
           onClick={song.toggle}
-          variant="secondary"
-          className="rounded-full size-8"
+          variant="ghost"
+          className="rounded-full size-8 p-0"
           title={playing ? "Pause": "Play"}
         >
-          {playing ? <PauseIcon /> : <PlayIcon />}
+          <Icon name={playing ? "pause" : "play"} className="size-8" />
         </Button>
       </div>
       <div className="w-full gap-y-0.5 flex flex-col">
@@ -107,7 +101,7 @@ export default function MusicPlayer() {
         >
           <Progress
             value={displayProgress}
-            className="hover:scale-y-150 duration-150 *:data-[slot=progress-track]:bg-zinc-200"
+            className="hover:scale-y-150 duration-150 *:data-[slot=progress-track]:bg-muted"
           />
           <div
             className="absolute top-1/2 h-3 w-1 bg-primary -translate-x-1/2 -translate-y-1/2 rounded-sm shadow pointer-events-none"
@@ -115,17 +109,17 @@ export default function MusicPlayer() {
           />
         </div>
         <div className="flex items-center justify-between">
-          <p className="text-xs font-medium text-muted-foreground">{formatClock(displayTime)}</p>
-          <p className="text-xs font-medium text-muted-foreground">{formatClock(songDuration)}</p>
+          <p className="font-mono text-xs font-medium tabular-nums text-muted-foreground">{formatClock(displayTime)}</p>
+          <p className="font-mono text-xs font-medium tabular-nums text-muted-foreground">{formatClock(songDuration)}</p>
         </div>
       </div>
       <div className="flex items-center gap-x-1">
         <ButtonGroup>
           <Button title="-5s" onClick={() => song.seek(Math.max(currentTimeStamp - 5, 0))} variant="secondary" className="size-8">
-            <HugeiconsIcon icon={GoBackward5SecIcon} />
+            <Icon name="rewind-5" />
           </Button>
           <Button title="+5s" onClick={() => song.seek(Math.min(songDuration, currentTimeStamp + 5))} variant="secondary" className="rounded- size-8">
-            <HugeiconsIcon icon={GoForward5SecIcon} />
+            <Icon name="forward-5" />
           </Button>
         </ButtonGroup>
         <PlaybackSpeedControl />
@@ -140,8 +134,8 @@ const PlaybackSpeedControl = () => {
 
   return(
     <DropdownMenu>
-      <DropdownMenuTrigger className="w-4">
-        <Button title="Playback Speed" variant="ghost" className="text-xs" >{playbackRate}x</Button>
+      <DropdownMenuTrigger render={<Button title="Playback speed" variant="ghost" className="font-mono text-xs tabular-nums" />}>
+        {playbackRate}x
       </DropdownMenuTrigger>
       <DropdownMenuContent className="rounded-sm">
         <DropdownMenuGroup>
@@ -151,7 +145,7 @@ const PlaybackSpeedControl = () => {
             onValueChange={(v: number) => song.setPlaybackRate(v || 1)}
           >
             {
-              playbackRates.map(a => <DropdownMenuRadioItem value={a}>{a}x</DropdownMenuRadioItem>)
+              playbackRates.map((rate) => <DropdownMenuRadioItem key={rate} value={rate}>{rate}x</DropdownMenuRadioItem>)
             }
           </DropdownMenuRadioGroup>
         </DropdownMenuGroup>

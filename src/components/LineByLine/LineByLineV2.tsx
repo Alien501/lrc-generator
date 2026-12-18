@@ -6,10 +6,12 @@ import SyncLayout from "../Layout/syncLayout";
 import { LineByLineControl } from "../SyncControls/SyncControls";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import CreditLine from "../Credit/CreditLine";
 
 export default function LineByLineV2() {
   const lines = lyrics.use((l) => l.lines);
   const activeLine = lyrics.use((l) => l.activeLine);
+  const credit = lyrics.use((l) => l.credit);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export default function LineByLineV2() {
               time={line.time}
             />
           ))}
+          {credit && <CreditLine credit={credit} className="py-3 text-center" />}
           <div className="h-18"></div>
         </>
       }

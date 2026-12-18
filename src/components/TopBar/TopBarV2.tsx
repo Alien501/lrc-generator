@@ -1,6 +1,6 @@
 import { Card, CardContent } from "../ui/card";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { AlertCircleIcon, ArrowLeft02FreeIcons, Download02Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/icons/Icon";
+import SettingsDialog from "../Settings/SettingsDialog";
 import SaveCard from "../SaveCard/SaveCard";
 import { Button } from "../ui/button";
 import { useNavigate } from "react-router-dom";
@@ -13,7 +13,7 @@ export default function TopBarV2() {
 
     return(
       <div className="top-bar">
-        <Card className="rounded-none bg-white shadow-md h-full border-zinc-200">
+        <Card className="rounded-none bg-card shadow-md h-full border-border">
           <CardContent className="flex items-center justify-between h-full">
             <div>
               <Button
@@ -21,7 +21,7 @@ export default function TopBarV2() {
                 variant="secondary"
                 className="rounded-sm"
               >
-                <HugeiconsIcon icon={ArrowLeft02FreeIcons} />
+                <Icon name="arrow-back" />
                 Back
               </Button>
             </div>
@@ -34,15 +34,22 @@ export default function TopBarV2() {
               <SaveCard
                 trigger={
                   <Button className="rounded-sm">
-                    <HugeiconsIcon icon={Download02Icon} />
+                    <Icon name="download" />
                     Save
+                  </Button>
+                }
+              />
+              <SettingsDialog
+                trigger={
+                  <Button className="rounded-sm" variant="secondary" size="icon-lg" title="Settings">
+                    <Icon name="settings" />
                   </Button>
                 }
               />
               <AboutCard
                 trigger={
-                  <Button className="rounded-sm" variant="secondary">
-                    <HugeiconsIcon icon={AlertCircleIcon} />
+                  <Button className="rounded-sm" variant="secondary" size="icon-lg" title="About">
+                    <Icon name="info" />
                   </Button>
                 }
               />

@@ -1,27 +1,18 @@
 type SyncLayoutProps = {
-    topBar: React.JSX.Element;
-    mainContent: React.JSX.Element;
-    bottomBar: React.JSX.Element;
-}
+  topBar: React.JSX.Element;
+  mainContent: React.JSX.Element;
+  bottomBar: React.JSX.Element;
+};
 
-export default function SyncLayout({
-    topBar,
-    mainContent,
-    bottomBar,
-}: SyncLayoutProps) {
-    return(
-    <div className="h-dvh overflow-hidden grid grid-rows-[60px_1fr_60px]">
-        {
-            topBar
-        }
-        <div className="bg-zinc-100 overflow-y-scroll">
-            <div className="w-[95%] sm:w-[80%] mx-auto h-full m-2">
-                {mainContent}
-            </div>
-        </div>
-        {
-            bottomBar
-        }
+/** Top bar, scrolling lyrics, and a bottom area that grows to fit its controls so nothing hides behind the player. */
+export default function SyncLayout({ topBar, mainContent, bottomBar }: SyncLayoutProps) {
+  return (
+    <div className="grid h-dvh grid-rows-[60px_1fr_auto] overflow-hidden">
+      {topBar}
+      <div className="overflow-y-auto bg-page">
+        <div className="mx-auto my-2 h-full w-[95%] sm:w-[80%]">{mainContent}</div>
+      </div>
+      {bottomBar}
     </div>
-    )
+  );
 }
