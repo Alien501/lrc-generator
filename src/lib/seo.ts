@@ -2,6 +2,8 @@ import type { IconName } from "@/components/icons/Icon";
 
 export const SITE_URL = "https://lrc-gen.alien501.in/";
 export const SOURCE_URL = "https://github.com/Alien501/lrc-generator";
+export const ANDROID_APP_URL = "https://github.com/Alien501/lrc-generator-app/releases/latest";
+export const ANDROID_SOURCE_URL = "https://github.com/Alien501/lrc-generator-app";
 
 export const FEATURES: { icon: IconName; title: string; text: string }[] = [
   {
@@ -56,6 +58,11 @@ export const FAQ: { question: string; answer: string }[] = [
     question: "Are my songs uploaded anywhere?",
     answer:
       "No. Your songs are played and read in your browser and never leave your device. Only lyric searches go to the lyrics providers.",
+  },
+  {
+    question: "Is there an Android app?",
+    answer:
+      "Yes. The free Android app lists every song on your phone with its lyrics status, saves .lrc files next to your songs or into their tags, and works offline. Download the APK from GitHub Releases.",
   },
   {
     question: "Is LRC Generator free?",

@@ -1,4 +1,4 @@
-import { FAQ, faqJsonLd, FEATURES, SOURCE_URL } from "@/lib/seo";
+import { ANDROID_APP_URL, ANDROID_SOURCE_URL, FAQ, faqJsonLd, FEATURES, SOURCE_URL } from "@/lib/seo";
 import { useEffect } from "react";
 import { Icon } from "../icons/Icon";
 
@@ -43,6 +43,39 @@ export default function SiteInfo() {
           </ul>
         </section>
 
+        <section
+          aria-labelledby="android-app"
+          className="flex flex-col items-start gap-5 rounded-md border bg-card p-6 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="space-y-1.5">
+            <h2 id="android-app" className="text-xl font-extrabold tracking-tight">Get the Android app</h2>
+            <p className="max-w-xl text-sm text-muted-foreground">
+              Every song on your phone with its lyrics status, saved straight next to your songs or into their tags.
+              Free and open source, from GitHub Releases.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <a
+              href={ANDROID_APP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-sm bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              <Icon name="download" />
+              Download APK
+            </a>
+            <a
+              href={ANDROID_SOURCE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-sm border px-4 py-2 text-sm font-semibold hover:bg-muted"
+            >
+              <Icon name="github" />
+              Source
+            </a>
+          </div>
+        </section>
+
         <section aria-labelledby="faq" className="mx-auto max-w-3xl space-y-4">
           <h2 id="faq" className="text-2xl font-extrabold tracking-tight">Frequently asked questions</h2>
           {FAQ.map(({ question, answer }) => (
@@ -76,6 +109,10 @@ export default function SiteInfo() {
             ·{" "}
             <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
               Source code
+            </a>{" "}
+            ·{" "}
+            <a href={ANDROID_APP_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">
+              Android app
             </a>{" "}
             · MIT licensed
           </p>

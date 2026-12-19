@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import SiteInfo from "@/components/SiteInfo/SiteInfo";
+import { ANDROID_APP_URL } from "@/lib/seo";
 import { lyrics, song } from "@/models";
 import SettingsDialog from "@/components/Settings/SettingsDialog";
 import { useNavigate } from "react-router-dom";
@@ -38,6 +39,15 @@ export function MainPage() {
           <div className="mt-2 flex flex-row items-center justify-between">
             <h1 className="text-lg font-semibold">LRC Generator</h1>
             <div className="flex items-center gap-x-1">
+            <a
+              href={ANDROID_APP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden h-8 items-center gap-1.5 rounded-sm bg-secondary px-2.5 text-xs font-semibold hover:bg-muted sm:inline-flex"
+            >
+              <Icon name="download" className="size-4" />
+              Android app
+            </a>
             <SettingsDialog
                 trigger={
                   <Button className="rounded-sm" variant="secondary" size="icon-lg" title="Settings">
