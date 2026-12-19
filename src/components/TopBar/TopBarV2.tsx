@@ -19,10 +19,10 @@ export default function TopBarV2() {
               <Button
                 onClick={() => navigate(-1)}
                 variant="secondary"
-                className="rounded-sm"
+                className="rounded-sm w-5 h-5"
               >
                 <Icon name="arrow-back" />
-                Back
+                {/* Back */}
               </Button>
             </div>
             <div className="w-40 sm:w-[80%] text-center">
