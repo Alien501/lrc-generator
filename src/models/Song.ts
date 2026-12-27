@@ -29,6 +29,8 @@ export class Song extends Model<SongState> {
     private howl: Howl | null = null;
     private url: string | null = null;
     private frame = 0;
+    /** Where to stop, while playing just a part. */
+    private stopAt: number | null = null;
 
     constructor() {
         super(initialState);
@@ -39,7 +41,7 @@ export class Song extends Model<SongState> {
     }
 
     get baseName() {
-        return this.state.file?.name.split(".")[0] ?? "";
+        return this.state.file?.name.replace(/\.[^.]+$/, "") ?? "";
     }
 
     // Read straight from the player so sync stamps are exact, not one frame behind.
@@ -92,14 +94,23 @@ export class Song extends Model<SongState> {
     pause = () => {
         if (!this.howl) return;
         this.howl.pause();
+        this.stopAt = null;
         this.stopTicking();
         this.setState({ playing: false, position: this.currentTime });
+    };
+
+    /** Plays from `start` to `end`, to hear one word. */
+    playPart = (start: number, end: number) => {
+        this.seek(start);
+        this.play();
+        this.stopAt = end;
     };
 
     toggle = () => (this.state.playing ? this.pause() : this.play());
 
     seek = (time: number) => {
         if (!this.howl) return;
+        this.stopAt = null;
         const clamped = Math.min(Math.max(time, 0), this.state.duration || time);
         this.howl.seek(clamped);
         this.setState({ position: clamped });
@@ -123,6 +134,7 @@ export class Song extends Model<SongState> {
     };
 
     private tick = () => {
+        if (this.stopAt != null && this.currentTime >= this.stopAt) return this.pause();
         this.setState({ position: this.currentTime });
         this.frame = requestAnimationFrame(this.tick);
     };

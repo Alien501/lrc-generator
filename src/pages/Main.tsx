@@ -20,17 +20,6 @@ export function MainPage() {
   const uploadedFile = lyrics.use((l) => l.uploadedFile);
   const detectedMode = lyrics.use((l) => l.mode);
 
-  const onSongSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) song.load(file);
-  };
-
-  const onLRCUploaded = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) lyrics.load(file);
-  };
-
-
   return (
     <>
     <main className="h-dvh relative overflow-hidden flex justify-center items-center flex-col gap-y-4 bg-page">
@@ -72,12 +61,13 @@ export function MainPage() {
         </div>
         <div className="relative z-10 min-h-10 w-85 rounded-sm bg-card border border-border px-2 py-4 shadow-sm flex flex-col gap-y-4">
           <OptionMenu
-            label={hasSong? "Not this one?": "Select Song"}
-            ctaText={hasSong? "Change Song": "Upload Song"}
+            label={<Step number={1} text="Song" done={hasSong} />}
+            ctaText={hasSong ? "Change song" : "Choose song"}
+            variant={hasSong ? "secondary" : "default"}
             id="upload-song"
             inputType="file"
             fileType="audio/*"
-            onClick={onSongSelected}
+            onFile={song.load}
           />
           <Separator />
           <OptionMenu
@@ -85,10 +75,23 @@ export function MainPage() {
             inputType="file"
             fileType=".lrc,.ttml,.xml,.txt"
             id="upload-lrc"
-            label={uploadedFile? "Wrong one?": "Sync Lyrics?"}
-            ctaText={"Upload Lyrics"}
-            onClick={onLRCUploaded}
+            label={<Step number={2} text={hasSong ? "Lyrics: type below, or" : "Lyrics"} done={hasLyrics} />}
+            ctaText="Open a file"
+            variant="secondary"
+            onFile={lyrics.load}
           />
+          {!hasSong && (
+            <>
+              <Separator />
+              <OptionMenu
+                id="batch"
+                label="Lyrics for many songs?"
+                ctaText="Batch download"
+                variant="secondary"
+                onClick={() => router("/batch")}
+              />
+            </>
+          )}
         </div>
       </div>
       {
@@ -100,7 +103,7 @@ export function MainPage() {
         <Card className={`rounded-sm bg-card border border-border shadow-xs p-2 absolute z-10 left-1/2 -translate-1/2 ease-in-out duration-300 ${hasLyrics ? 'bottom-[-20px]': '-bottom-40'}`}>
           <CardContent>
             <p className="text-sm font-medium text-center mb-2 text-muted-foreground">
-              <span>Start Syncing</span>
+              <span>3 · Sync</span>
               {
                 (uploadedFile && detectedMode) ?
                   <span className="text-xs font-semibold text-green-700 dark:text-green-400"> - Detected: {detectedMode == "line"? "Line-By-Line": "Word-By-Word"}</span>
@@ -122,6 +125,15 @@ export function MainPage() {
     </main>
     <SiteInfo />
     </>
+  );
+}
+
+function Step({ number, text, done }: { number: number; text: string; done: boolean }) {
+  return (
+    <span className="flex items-center gap-x-2">
+      {done ? <Icon name="check" className="text-green-700 dark:text-green-400" /> : <span className="w-5 text-center font-bold">{number}</span>}
+      {text}
+    </span>
   );
 }
 

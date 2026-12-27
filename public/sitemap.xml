@@ -2,8 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://lrc-gen.alien501.in/</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://lrc-gen.alien501.in/batch</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
 </urlset>

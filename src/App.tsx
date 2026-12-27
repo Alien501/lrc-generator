@@ -6,6 +6,7 @@ import { MainPage } from './pages/Main'
 import { Toaster } from './components/ui/sonner'
 import LineByLineV2 from './components/LineByLine/LineByLineV2'
 import WordByWordSyncV2 from './components/WordByWord/WordByWordSyncV2'
+import { BatchPage } from './pages/Batch'
 import NotFound from './components/NotFound/NotFound'
 
 const router = createBrowserRouter([
@@ -13,6 +14,7 @@ const router = createBrowserRouter([
   { path: '/menu', element: <MainPage /> },
   { path: '/line', element: <LineByLineV2 /> },
   { path: '/word', element: <WordByWordSyncV2 /> },
+  { path: '/batch', element: <BatchPage /> },
   { path: '/*', element: <NotFound /> },
 ])
 

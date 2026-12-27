@@ -17,7 +17,7 @@ export default function LyricsCardV2({ text, time = null, isActive, index }: Lyr
   const singerName = lyrics.use((l) => l.singers.find((s) => s.id === l.lines[index]?.singer)?.name);
   const background = lyrics.use((l) => (l.lines[index] ? isBackgroundLine(l.lines[index]) : false));
   const editCardIndex: number | null = lyrics.use((l) => l.editCardIndex);
-  const songDuration = song.use((s) => s.duration);
+  const songDuration = song.use((s) => s.duration || Infinity);
   const cardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (isActive) {
@@ -28,33 +28,14 @@ export default function LyricsCardV2({ text, time = null, isActive, index }: Lyr
         });
       });
 
-      // Reset Edit Card Index
-      if(editCardIndex != null) {
-        lyrics.setEditCardIndex(null);
-      }
+      lyrics.setEditCardIndex(null);
     }
   }, [isActive]);
-
-  //   useEffect(() => {
-  //     const handleLyricsAdjustKeys = (e: KeyboardEvent) => {
-  //       if(e.key === "ArrowLeft") {
-  //         e.preventDefault();
-  //         adjustLyricTimeStamp(-.05);
-  //       } else if(e.key === "ArrowRight") {
-  //         e.preventDefault();
-  //         adjustLyricTimeStamp(.05)
-  //       }
-  //     }
-
-  //     document.addEventListener('keydown', handleLyricsAdjustKeys);
-
-  //     return () => document.removeEventListener('keydown', handleLyricsAdjustKeys);
-  //   }, []);
 
   const round2 = (n: number) => Math.round(n * 100) / 100;
 
   const adjustLyricTimeStamp = (number: number) => {
-    if(time) {
+    if (time != null) {
       const lineTime = time;
   
       const target = Math.min(songDuration, Math.max(0, round2(time + number)));
@@ -68,8 +49,8 @@ export default function LyricsCardV2({ text, time = null, isActive, index }: Lyr
   };
 
   const onCardClicked = () => {
-    if(time) {
-      // Just a workaround - Enough for now ig
+    if (time != null) {
+      // Makes the line active without moving it.
       lyrics.adjustLine(index, 0);
       song.seek(time);
     };
@@ -92,19 +73,21 @@ export default function LyricsCardV2({ text, time = null, isActive, index }: Lyr
           className="rounded-xs flex-1 min-w-0"
           value={text}
           onBlur={() => lyrics.setEditCardIndex(null)}
+          onKeyDown={(e) => (e.key === "Enter" || e.key === "Escape") && lyrics.setEditCardIndex(null)}
           onChange={onLyricsEdited}
           autoFocus
         />
         :
         <div>
           {singerName && <p className="text-[11px] font-bold text-muted-foreground">{singerName}</p>}
-          <p className={background ? "text-[13px] font-semibold italic text-muted-foreground" : "text-sm font-semibold"}>{text}</p>
+          <p title="Double-click to edit" className={background ? "text-[13px] font-semibold italic text-muted-foreground" : "text-sm font-semibold"}>{text}</p>
         </div>
       }
       <div>
-        {(time !== null || time == 0) ? (
+        {time !== null ? (
           <ButtonGroup>
             <Button
+              title="50 ms earlier"
               onClick={(e) => {e.stopPropagation(); adjustLyricTimeStamp(-0.05)}}
               onDoubleClick={(e) => e.stopPropagation()}
               variant="secondary"
@@ -115,6 +98,7 @@ export default function LyricsCardV2({ text, time = null, isActive, index }: Lyr
               <p className="font-mono tabular-nums">{formatLrcTime(time)}</p>
             </Button>
             <Button
+              title="50 ms later"
               onClick={(e) => {e.stopPropagation(); adjustLyricTimeStamp(0.05)}}
               onDoubleClick={(e) => e.stopPropagation()}
               variant="secondary"

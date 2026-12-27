@@ -2,14 +2,13 @@ import { Button } from "../ui/button";
 import { Icon } from "@/components/icons/Icon";
 import { Progress } from "../ui/progress";
 import { song } from "@/models";
+import { isTyping } from "@/lib/keys";
 import { formatClock } from "@/lib/time";
 import { useEffect, useRef, useState } from "react";
 import { ButtonGroup } from "../ui/button-group";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 
 export default function MusicPlayer() {
-  // TODO: Track Numlock status
-  // const [isNumLockOn, setIsNumLockOn] = useState<boolean>(false);
   const playing = song.use((s) => s.playing);
   const songDuration = song.use((s) => s.duration);
   const currentTimeStamp = song.use((s) => s.position);
@@ -51,6 +50,9 @@ export default function MusicPlayer() {
 
   useEffect(() => {
     const handleMusicControlsKey = (e: KeyboardEvent) => {
+      if (isTyping(e)) return;
+      // Someone moving by keyboard uses Enter to press the button they are on.
+      if (e.key === "Enter" && e.target instanceof Element && e.target.matches("button:focus-visible, a:focus-visible")) return;
       if (e.key === "Enter" || e.key === "0") {
         e.preventDefault();
         song.toggle();
@@ -58,6 +60,7 @@ export default function MusicPlayer() {
     };
 
     const handleMusicTimeline = (e: KeyboardEvent) => {
+      if (isTyping(e)) return;
       const { position, duration } = song.getState();
 
       if (e.key === "1" || e.code === "Numpad1") {
@@ -76,7 +79,7 @@ export default function MusicPlayer() {
       document.removeEventListener("keydown", handleMusicControlsKey);
       document.removeEventListener("keydown", handleMusicTimeline);
     };
-  }, [song]);
+  }, []);
 
   return (
     <div className="flex items-center gap-x-2 w-82 px-4 py-2">

@@ -112,4 +112,23 @@ describe("SRT", () => {
       "1\n00:00:01,000 --> 00:00:03,500\nOne\n\n2\n00:01:05,043 --> 00:01:13,043\nTwo\n",
     );
   });
+
+  it("reads who sings from v1: marks instead of showing them", () => {
+    const { lines, singers } = parseLyrics(
+      "[00:01.00]v1: Hello there\n[00:02.00]v2: <00:02.00>Hi<00:02.50>\n[00:03.00]V3:Hey\n[00:04.00]version: 1",
+    );
+    expect(lines.slice(0, 4).map((l) => [l.singer, l.text])).toEqual([
+      ["v1", "Hello there"],
+      ["v2", "Hi"],
+      ["v3", "Hey"],
+      [undefined, "version: 1"],
+    ]);
+    expect(singers.find((s) => s.id === "v3")?.name).toBe("Singer 3");
+  });
+
+  it("reads background rows as background vocals", () => {
+    const { lines } = parseLyrics("[00:01.00]v2: <00:01.00>Stay<00:02.00>\n[bg: <00:01.50>ooh <00:01.80>ooh<00:02.10>]");
+    expect(lines[1]).toMatchObject({ text: "ooh ooh", singer: "v2", time: 1.5 });
+    expect(lines[1].words.every((w) => w.background)).toBe(true);
+  });
 });

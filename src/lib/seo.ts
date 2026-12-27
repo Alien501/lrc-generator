@@ -1,11 +1,19 @@
-import type { IconName } from "@/components/icons/Icon";
+// What the site says about itself: shown by SiteInfo, and written into the HTML at build time
+// (vite.config.ts) for search engines. Keep this file free of imports so the build can read it.
 
 export const SITE_URL = "https://lrc-gen.alien501.in/";
 export const SOURCE_URL = "https://github.com/Alien501/lrc-generator";
 export const ANDROID_APP_URL = "https://github.com/Alien501/lrc-generator-app/releases/latest";
 export const ANDROID_SOURCE_URL = "https://github.com/Alien501/lrc-generator-app";
 
-export const FEATURES: { icon: IconName; title: string; text: string }[] = [
+export const BATCH_PAGE = {
+  title: "Batch Lyrics Downloader: LRC Files for a Whole Music Folder",
+  heading: "Find lyrics for many songs at once",
+  description:
+    "Pick a music folder and download synced lyrics for every song in it, as LRC or TTML. Sure matches save by themselves, you review the rest. Free, no sign-up.",
+};
+
+export const FEATURES = [
   {
     icon: "search",
     title: "Fetch lyrics in one search",
@@ -15,6 +23,16 @@ export const FEATURES: { icon: IconName; title: string; text: string }[] = [
     icon: "restart-line",
     title: "Line by line or word by word",
     text: "Tap as each line starts, slide through the words, or hold a key while each word is sung.",
+  },
+  {
+    icon: "download",
+    title: "Lyrics for a whole folder",
+    text: "Pick a music folder and get lyrics for every song. Sure matches save by themselves, you review the rest.",
+  },
+  {
+    icon: "edit",
+    title: "Down to the syllable",
+    text: "Tap a word to hear it, fix when it starts and ends, or split it into syllables. Every change can be undone.",
   },
   {
     icon: "timer",
@@ -36,9 +54,14 @@ export const FEATURES: { icon: IconName; title: string; text: string }[] = [
     title: "Karaoke preview and lyric cards",
     text: "Check the sync in a karaoke view, then share your favourite lines as a picture.",
   },
-];
+  {
+    icon: "file-music",
+    title: "Your songs stay with you",
+    text: "Songs are played and read in your browser, never uploaded. No account, nothing to install.",
+  },
+] as const;
 
-export const FAQ: { question: string; answer: string }[] = [
+export const FAQ = [
   {
     question: "What is an LRC file?",
     answer:
@@ -48,6 +71,16 @@ export const FAQ: { question: string; answer: string }[] = [
     question: "How do I make word-by-word synced lyrics?",
     answer:
       "Open your song, add the lyrics, and choose Word-By-Word. Either slide through each line as it is sung, or hold a button (or the Space key) for each word. Save as enhanced LRC or TTML.",
+  },
+  {
+    question: "Can I download lyrics for my whole music library?",
+    answer:
+      "Yes. Open Batch download and pick a folder. Each song is looked up by title, artist and length: sure matches are saved by themselves, and you choose for the rest. Chrome and Edge on a computer save beside each song, other browsers give you a ZIP.",
+  },
+  {
+    question: "What is the difference between word-by-word and syllable lyrics?",
+    answer:
+      "Word-by-word lyrics light up one word at a time. Syllable lyrics split long words, so the highlight follows the singer through a held or stretched word. Tap a word while syncing to split it.",
   },
   {
     question: "Can I make TTML lyrics for Apple Music or Better Lyrics?",
@@ -62,7 +95,7 @@ export const FAQ: { question: string; answer: string }[] = [
   {
     question: "Is there an Android app?",
     answer:
-      "Yes. The free Android app lists every song on your phone with its lyrics status, saves .lrc files next to your songs or into their tags, and works offline. Download the APK from GitHub Releases.",
+      "Yes. The free Android app lists every song on your phone with its lyrics status, downloads lyrics for many songs at once, and saves them next to your songs or into their tags. Download the APK from GitHub Releases.",
   },
   {
     question: "Is LRC Generator free?",

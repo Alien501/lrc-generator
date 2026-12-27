@@ -14,16 +14,16 @@ export default function LineByLineV2() {
   const credit = lyrics.use((l) => l.credit);
   const navigate = useNavigate();
 
+  const isEmpty = lyrics.use((l) => l.lines.length === 0);
   useEffect(() => {
-    if(lines.length === 0) navigate('/');
-  }, []);
+    if (isEmpty) navigate("/");
+  }, [isEmpty, navigate]);
 
-  
   useEffect(() => lyrics.setMode('line'), []);
 
   return (
     <SyncLayout
-      topBar={<TopBarV2 />}
+      topBar={<TopBarV2 mode="line" />}
       mainContent={
         <>
           {lines.map((line, i) => (

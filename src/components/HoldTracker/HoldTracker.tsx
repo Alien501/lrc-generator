@@ -1,11 +1,11 @@
-import { lyrics, song, stampTime } from "@/models";
-import { Icon } from "@/components/icons/Icon";
-import { useEffect, useState } from "react";
+import { isSynced, lyrics, stampTime } from "@/models";
 import { Button } from "../ui/button";
+import { useEffect, useState } from "react";
+import { isBusy } from "@/lib/keys";
 
 /**
  * Word sync by holding: press when a word starts, release when it ends. Space works the same way,
- * so a keyboard can sync without looking. Undo steps back a word.
+ * so a keyboard can sync without looking.
  */
 export default function HoldTracker() {
   const [held, setHeld] = useState(false);
@@ -28,49 +28,61 @@ export default function HoldTracker() {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat || e.target instanceof HTMLInputElement) return;
+      if (e.code !== "Space" || isBusy(e)) return;
       e.preventDefault();
-      press();
+      if (!e.repeat) press();
     };
     const up = (e: KeyboardEvent) => {
-      if (e.code !== "Space") return;
+      if (e.code !== "Space" || !held) return;
       e.preventDefault();
       release();
     };
     document.addEventListener("keydown", down);
     document.addEventListener("keyup", up);
+    // The key or finger can come up where the page cannot see it.
+    window.addEventListener("blur", release);
     return () => {
       document.removeEventListener("keydown", down);
       document.removeEventListener("keyup", up);
+      window.removeEventListener("blur", release);
     };
   });
 
-  const resetLine = () => {
-    const start = lyrics.getState().lines[lyrics.getState().activeLine]?.words[0]?.time;
-    if (start != null) song.seek(start);
-    lyrics.resetWordByWord();
-  };
+  if (next == null && !held) return <NextLine />;
 
   return (
-    <div className="flex w-[320px] max-w-[calc(100vw-2rem)] items-center gap-x-2 sm:w-115">
-      <Button variant="secondary" className="size-12 rounded-full" title="Undo last word" onClick={lyrics.undoHold}>
-        <Icon name="undo" className="size-6" />
-      </Button>
-      <button
-        onPointerDown={press}
-        onPointerUp={release}
-        onPointerCancel={release}
-        onPointerLeave={release}
-        disabled={next == null}
-        className={`h-12 flex-1 touch-none select-none truncate rounded-full border px-4 text-sm font-bold transition-colors ${
-          held ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted text-foreground"
-        } disabled:opacity-50`}
-      >
-        {held ? "Release when it ends" : next == null ? "Line done" : `Hold for "${next}" (or Space)`}
-      </button>
-      <Button className="size-12 rounded-full" title="Redo this line" onClick={resetLine}>
-        <Icon name="restart-line" className="size-6" />
-      </Button>
-    </div>
+    <button
+      onPointerDown={press}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onPointerLeave={release}
+      onContextMenu={(e) => e.preventDefault()}
+      className={`flex h-16 w-full touch-none select-none flex-col items-center justify-center rounded-md px-4 transition-all ${
+        held ? "scale-[0.98] bg-foreground text-background" : "bg-primary text-primary-foreground"
+      }`}
+    >
+      <span className="text-xs font-medium opacity-70">
+        {held ? "Let go when it ends" : "Hold while you hear"}
+      </span>
+      {next != null && <span className="max-w-full truncate text-lg leading-tight font-extrabold">{next}</span>}
+    </button>
+  );
+}
+
+/** On a line that is done, the way to the next one that is not. */
+function NextLine() {
+  const next = lyrics.use((l) => l.lines.findIndex((line, i) => i > l.activeLine && line.text !== "" && !isSynced(line, "word")));
+  const text = lyrics.use((l) => l.lines[next]?.text);
+
+  return (
+    <Button
+      variant="secondary"
+      disabled={text == null}
+      onClick={() => lyrics.goToLine(next)}
+      className="h-16 w-full flex-col gap-y-0.5 rounded-md"
+    >
+      <span className="text-xs font-medium opacity-70">{text == null ? "All done from here. Save it above." : "This line is done. Next:"}</span>
+      {text != null && <span className="max-w-full truncate text-sm font-bold">{text}</span>}
+    </Button>
   );
 }

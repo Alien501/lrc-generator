@@ -1,5 +1,5 @@
-import { ANDROID_APP_URL, ANDROID_SOURCE_URL, FAQ, faqJsonLd, FEATURES, SOURCE_URL } from "@/lib/seo";
-import { useEffect } from "react";
+import { ANDROID_APP_URL, ANDROID_SOURCE_URL, FAQ, FEATURES, SOURCE_URL } from "@/lib/seo";
+import { Link } from "react-router-dom";
 import { Icon } from "../icons/Icon";
 
 const SOURCES = [
@@ -8,17 +8,14 @@ const SOURCES = [
   { name: "LRCLIB", url: "https://lrclib.net" },
 ];
 
+const APP_SCREENS = [
+  { name: "library", alt: "Song list in the Android app, each song with its lyrics status" },
+  { name: "word", alt: "Syncing a song word by word in the Android app" },
+  { name: "batch", alt: "Choosing songs for a batch lyrics download in the Android app" },
+];
+
 /** What the app does, below the app itself: for people deciding whether to use it, and for search engines. */
 export default function SiteInfo() {
-  useEffect(() => {
-    const script = Object.assign(document.createElement("script"), {
-      type: "application/ld+json",
-      text: JSON.stringify(faqJsonLd),
-    });
-    document.head.appendChild(script);
-    return () => script.remove();
-  }, []);
-
   return (
     <div className="border-t bg-background">
       <div className="mx-auto max-w-5xl space-y-16 px-5 py-16">
@@ -45,13 +42,13 @@ export default function SiteInfo() {
 
         <section
           aria-labelledby="android-app"
-          className="flex flex-col items-start gap-5 rounded-md border bg-card p-6 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col items-start gap-5 rounded-md border bg-card p-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
         >
           <div className="space-y-1.5">
             <h2 id="android-app" className="text-xl font-extrabold tracking-tight">Get the Android app</h2>
             <p className="max-w-xl text-sm text-muted-foreground">
-              Every song on your phone with its lyrics status, saved straight next to your songs or into their tags.
-              Free and open source, from GitHub Releases.
+              Every song on your phone with its lyrics status. Sync them, or download lyrics for many at once, saved next
+              to your songs or into their tags. Free and open source, from GitHub Releases.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -74,6 +71,20 @@ export default function SiteInfo() {
               Source
             </a>
           </div>
+          <ul className="flex w-full gap-3 overflow-x-auto pb-1 sm:justify-center">
+            {APP_SCREENS.map(({ name, alt }) => (
+              <li key={name} className="w-44 shrink-0 sm:w-52">
+                <img
+                  src={`/app-${name}.webp`}
+                  alt={alt}
+                  width={540}
+                  height={1200}
+                  loading="lazy"
+                  className="h-auto w-full rounded-md border"
+                />
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section aria-labelledby="faq" className="mx-auto max-w-3xl space-y-4">
@@ -100,6 +111,11 @@ export default function SiteInfo() {
                 {i < SOURCES.length - 1 ? ", " : "."}
               </span>
             ))}
+          </p>
+          <p>
+            <Link to="/batch" className="font-semibold underline underline-offset-2">
+              Batch lyrics download
+            </Link>
           </p>
           <p>
             Made by{" "}

@@ -2,49 +2,57 @@ import { useRef } from "react";
 import { Button } from "../ui/button";
 
 type OptionMenuProps = {
-  label: string;
+  label: React.ReactNode;
   ctaText: string;
+  variant?: "default" | "secondary";
   id: string;
   disabled?: boolean;
   inputType?: "file" | "function";
   fileType?: string;
-  onClick?: (e: any) => void;
+  onClick?: () => void;
+  onFile?: (file: File) => void;
 };
 
 export default function OptionMenu({
   label,
   ctaText,
   id,
+  variant = "default",
   disabled=false,
   inputType = "function",
   fileType = "**/**",
-  onClick = () => {},
+  onClick,
+  onFile,
 }: OptionMenuProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleButtonClick = (e: React.MouseEvent) => {
-    if (inputType === "file") {
-      inputRef.current?.click();
-    } else {
-      onClick(e);
-    }
+  const handleButtonClick = () => {
+    if (inputType === "file") inputRef.current?.click();
+    else onClick?.();
+  };
+
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    // So that picking the same file again counts as a change.
+    e.target.value = "";
+    if (file) onFile?.(file);
   };
 
   return (
     <div className="flex items-center justify-between">
-      <p className="text-sm font-medium text-muted-foreground">{label}</p>
+      <div className="text-sm font-medium text-muted-foreground">{label}</div>
       <div>
         {inputType === "file" && (
           <input
             ref={inputRef}
-            onChange={onClick}
+            onChange={handleFile}
             id={id}
             accept={fileType}
             type="file"
             className="hidden"
           />
         )}
-        <Button className="rounded-sm p-3" disabled={disabled} onClick={handleButtonClick}>
+        <Button className="rounded-sm p-3" variant={variant} disabled={disabled} onClick={handleButtonClick}>
           {ctaText}
         </Button>
       </div>

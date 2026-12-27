@@ -1,7 +1,7 @@
 {
-  "name": "LRC Generator \u2014 Lyrics Sync & LRC/TTML Maker",
+  "name": "LRC Generator — Lyrics Sync & LRC/TTML Maker",
   "short_name": "LRC Generator",
-  "description": "Sync lyrics to any song, word by word. Fetch lyrics, tag duets, and export LRC, TTML or SRT.",
+  "description": "Sync lyrics to any song, word by word. Download lyrics for a whole folder, and export LRC, TTML or SRT.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f4f4f5",
@@ -40,5 +40,17 @@
   ],
   "lang": "en",
   "dir": "ltr",
-  "id": "/"
+  "id": "/",
+  "shortcuts": [
+    {
+      "name": "Batch download",
+      "url": "/batch",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
 }

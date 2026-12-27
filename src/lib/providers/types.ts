@@ -45,13 +45,18 @@ export interface LyricsProvider {
 export const matchesLength = (result: LyricsResult, songDuration: number) =>
   result.duration != null && songDuration > 0 && Math.abs(result.duration - songDuration) <= 2;
 
-const words = (text: string) =>
+/** Text for comparing: no case, punctuation or Latin accents. Vowel signs of other scripts are part of the word. */
+export const plainWords = (text: string) =>
   text
     .toLowerCase()
     .normalize("NFKD")
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .split(/\s+/)
-    .filter((w) => w.length > 1);
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFC")
+    .replace(/['’]/g, "")
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter(Boolean);
+
+const words = (text: string) => plainWords(text).filter((w) => w.length > 1);
 
 /** Share of the search words found in the result's title and artist, from 0 to 1. */
 export const relevance = (result: LyricsResult, query: string) => {
@@ -62,7 +67,9 @@ export const relevance = (result: LyricsResult, query: string) => {
 };
 
 /** The title without "(From …)", "(feat. …)" or "- Remastered" style additions, as plain words. */
-const coreTitle = (title: string) => words(title.replace(/\(.*?\)|\[.*?\]|\s-\s.*$/g, "")).join(" ");
+export const bareTitle = (title: string) => title.replace(/\(.*?\)|\[.*?\]|\s-\s.*$/g, "").trim() || title;
+
+const coreTitle = (title: string) => words(bareTitle(title)).join(" ");
 
 /** Best first: the exact title searched for, then the closest matches, the right length, the richest timing. */
 export const ranked = (results: LyricsResult[], songDuration: number, query = "") => {

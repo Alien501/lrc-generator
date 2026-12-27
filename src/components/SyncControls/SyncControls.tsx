@@ -1,106 +1,88 @@
-import { lineLength, lyrics, settings, song, stampTime, wordSpans } from "@/models";
-import { Icon } from "@/components/icons/Icon";
+import { lineLength, lyrics, settings, stampTime, wordSpans } from "@/models";
+import { Icon, type IconName } from "@/components/icons/Icon";
+import EditLineMenu from "../EditLineMenu/EditLineMenu";
 import VoiceMenu from "../VoiceMenu/VoiceMenu";
 import HoldTracker from "../HoldTracker/HoldTracker";
-import KaraokePreview from "../Preview/KaraokePreview";
+import PreviewDrawer from "../Preview/PreviewDrawer";
 import { useEffect } from "react";
+import { isBusy } from "@/lib/keys";
 import { Card, CardContent } from "../ui/card";
-import { ButtonGroup, ButtonGroupSeparator } from "../ui/button-group";
 import { Button } from "../ui/button";
+import { ButtonGroup, ButtonGroupSeparator } from "../ui/button-group";
 import { cn } from "cn";
 import { Slider } from "../ui/slider";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTrigger, DrawerTitle, DrawerDescription, DrawerFooter } from "../ui/drawer";
-import MusicPlayer from "../MusicPlayer/MusicPlayer";
 
+const NEXT_KEYS = ["ArrowDown", "Numpad2", "Digit2"];
+const BACK_KEYS = ["ArrowUp", "Numpad5", "Digit5"];
+
+/** Line by line: down stamps the next line, up steps back. */
 export function LineByLineControl() {
   const atStart = lyrics.use((l) => l.activeLine < 0);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowUp") {
-        e.preventDefault();
-        lyrics.prev();
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        lyrics.next(stampTime());
-      }
+    const onKey = (e: KeyboardEvent) => {
+      if (isBusy(e)) return;
+      if (NEXT_KEYS.includes(e.code)) lyrics.next(stampTime());
+      else if (BACK_KEYS.includes(e.code)) lyrics.prev();
+      else return;
+      e.preventDefault();
     };
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  const moveToNextLine = () => {
-    lyrics.next(stampTime());
-  };
-
-  const moveToPrevLine = () => {
-    lyrics.prev();
-  };
-
-  useEffect(() => {
-    const handleKeyPress = (e: KeyboardEvent) => {
-      if (e.key === "2" || e.code == "Numpad2") {
-        e.preventDefault();
-        moveToNextLine();
-      } else if (e.key == "5" || e.code == "Numpad5") {
-        e.preventDefault();
-        moveToPrevLine();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyPress);
-
-    return () => document.removeEventListener("keydown", handleKeyPress);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, []);
 
   return (
-    <SyncControls
-      control={
-        <ButtonGroup className="mx-auto">
-          <Button
-            disabled={atStart}
-            onClick={moveToPrevLine}
-            title="Move UP"
-            className="px-14 py-6 rounded-sm"
-          >
-            <Icon name="chevron-up" className="size-6" />
-          </Button>
-          <ButtonGroupSeparator />
-          <Button title="Move Down" onClick={moveToNextLine} className="px-14 py-6 rounded-sm">
-            <Icon name="chevron-down" className="size-6" />
-          </Button>
-        </ButtonGroup>
-      }
-    />
+    <SyncCard>
+      <LineTools />
+      <VoiceMenu />
+      <ButtonGroup className="mx-auto">
+        <Button disabled={atStart} onClick={lyrics.prev} title="Move up" className="rounded-sm px-14 py-6">
+          <Icon name="chevron-up" className="size-6" />
+        </Button>
+        <ButtonGroupSeparator />
+        <Button onClick={() => lyrics.next(stampTime())} title="Move down" className="rounded-sm px-14 py-6">
+          <Icon name="chevron-down" className="size-6" />
+        </Button>
+      </ButtonGroup>
+    </SyncCard>
   );
 }
 
-export function WordByWordControl() {
-  const method = settings.use((s) => s.wordSyncMethod);
+function LineTools() {
+  const index = lyrics.use((l) => l.activeLine);
+  const tools: { icon: IconName; title: string; onClick: () => void; needsLine?: boolean }[] = [
+    { icon: "music-note", title: "Insert instrumental line below", onClick: () => lyrics.upsertLine(index, "♪", "insert") },
+    { icon: "line-add", title: "Insert blank line below", onClick: () => lyrics.upsertLine(index, "", "insert") },
+    { icon: "duplicate", title: "Duplicate this line", onClick: () => lyrics.upsertLine(index, "", "duplicate"), needsLine: true },
+    { icon: "line-remove", title: "Remove this line", onClick: () => lyrics.upsertLine(index, "", "remove"), needsLine: true },
+  ];
 
   return (
-    <SyncControls
-      control={
-        <div className="flex flex-col items-center gap-y-3">
-          <ButtonGroup>
-            {(["slide", "hold"] as const).map((m) => (
-              <Button
-                key={m}
-                size="sm"
-                className="rounded-sm capitalize"
-                variant={m === method ? "default" : "secondary"}
-                onClick={() => settings.change({ wordSyncMethod: m })}
-              >
-                {m}
-              </Button>
-            ))}
-          </ButtonGroup>
-          {method === "slide" ? <SlideTracker /> : <HoldTracker />}
-        </div>
-      }
-    />
+    <div className="flex w-full items-center justify-center gap-x-2">
+      <ButtonGroup>
+        {tools.map(({ icon, title, onClick, needsLine }) => (
+          <Button key={icon} title={title} aria-label={title} disabled={needsLine && index < 0} onClick={onClick} variant="secondary" size="icon-lg">
+            <Icon name={icon} />
+          </Button>
+        ))}
+      </ButtonGroup>
+      <PreviewDrawer trigger={<Button variant="outline" size="icon-lg" title="Lyrics preview" />} />
+    </div>
+  );
+}
+
+/** Word by word: hold the big button for each word, or slide along the line. */
+export function WordByWordControl() {
+  const method = settings.use((s) => s.wordSyncMethod);
+  return (
+    <SyncCard>
+      <div className="flex w-full items-center justify-between gap-x-1">
+        <VoiceMenu />
+        <EditLineMenu />
+        <PreviewDrawer />
+      </div>
+      {method === "slide" ? <SlideTracker /> : <HoldTracker />}
+    </SyncCard>
   );
 }
 
@@ -115,24 +97,14 @@ function SlideTracker() {
 
   const first = (v: number | readonly number[]) => (typeof v === "number" ? v : v[0]);
 
-  const resetThisLineSync = () => {
-    if(length > 0) {
-      const startTime = words[0].time;
-      if(startTime != null) song.seek(startTime);
-    }
-    // Reset line sync
-    lyrics.resetWordByWord();
-    // Seek song back
-  }
-
   return (
-    <div className="relative sm:w-115 w-[320px] max-w-[calc(100vw-2rem)]">
+    <div className="relative w-full py-3">
       {/* Word start markers, behind the slider */}
       <div className="absolute inset-y-0 left-5 right-5 pointer-events-none">
         {spans.map((span, i) => (
           <div
             key={i}
-            className="absolute top-4 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/40"
+            className="absolute top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/40"
             style={{ left: `${(span.start / max) * 100}%` }}
           />
         ))}
@@ -177,102 +149,15 @@ function SlideTracker() {
             "[&_[data-slot=slider-thumb]]:before:shadow-[0_-6px_0_0_var(--primary-foreground),0_6px_0_0_var(--primary-foreground)]",
           )}
         />
-        <Button className="rounded-sm size-8" onClick={resetThisLineSync}>
-          <Icon name="restart-line" />
-        </Button>
       </div>
     </div>
   );
 }
 
-function SyncControls({ control }: { control: React.JSX.Element }) {
+function SyncCard({ children }: { children: React.ReactNode }) {
   return (
     <Card className="w-full max-w-lg rounded-md border-border py-3 shadow-xl">
-      <CardContent className="flex flex-col items-center gap-y-3 px-3">
-        <LyricUtils />
-        <VoiceMenu />
-        {control}
-      </CardContent>
+      <CardContent className="flex flex-col items-center gap-y-3 px-3">{children}</CardContent>
     </Card>
   );
-}
-
-function LyricUtils() {
-  const activeLine = lyrics.use((l) => l.activeLine);
-  return (
-    <div className="flex items-center justify-center w-full gap-x-2">
-      <ButtonGroup>
-        <Button
-          onClick={() => lyrics.upsertLine(activeLine, "♪", "insert")}
-          aria-label="Insert instrumental line below"
-          title="Insert instrumental line below"
-          variant="secondary"
-          size="icon-lg"
-        >
-          <Icon name="music-note" />
-        </Button>
-        <Button
-          onClick={() => lyrics.upsertLine(activeLine, "", "insert")}
-          aria-label="Insert blank line below"
-          title="Insert blank line below"
-          variant="secondary"
-          size="icon-lg"
-        >
-          <Icon name="line-add" />
-        </Button>
-        <Button
-          onClick={() => lyrics.upsertLine(activeLine, "", "duplicate")}
-          aria-label="Duplicate line below"
-          title="Duplicate line below"
-          variant="secondary"
-          size="icon-lg"
-        >
-          <Icon name="duplicate" />
-        </Button>
-        <Button
-          onClick={() => lyrics.upsertLine(activeLine, "", "remove")}
-          aria-label="Remove line below"
-          title="Remove line below"
-          variant="secondary"
-          size="icon-lg"
-        >
-          <Icon name="line-remove" />
-        </Button>
-      </ButtonGroup>
-      <ButtonGroup>
-        <LyricsPreview />
-      </ButtonGroup>
-    </div>
-  );
-}
-
-function LyricsPreview() {
-  const songName = song.baseName;
-  return(
-    <Drawer showSwipeHandle>
-      <DrawerTrigger
-        render={<Button variant="outline" size="icon-lg" title="Lyrics preview" />}
-      >
-        <Icon name="preview" />
-      </DrawerTrigger>
-      <DrawerContent className="rounded-sm max-h-dvh min-h-75 duration-300">
-        <DrawerHeader>
-          <DrawerTitle>
-            Lyrics Preview
-          </DrawerTitle>
-          <DrawerDescription>
-            <p className="text-sm animate-marquee font-medium mask-[linear-gradient(to_right,transparent,black_15%,black_85%,transparent)] text-nowrap">
-                {songName}
-            </p>
-          </DrawerDescription>
-        </DrawerHeader>
-        <div className="flex-1 p-4 sm:w-[80%] w-[95%] mx-auto">
-          <KaraokePreview />
-        </div>
-        <DrawerFooter className="flex items-center justify-center">
-          <MusicPlayer />
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
-  )
 }

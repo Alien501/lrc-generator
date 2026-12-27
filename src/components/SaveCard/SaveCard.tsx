@@ -76,7 +76,7 @@ const SaveCard = ({ trigger }: { trigger: React.JSX.Element }) => {
 
   return (
     <Dialog>
-      <DialogTrigger>{trigger}</DialogTrigger>
+      <DialogTrigger render={trigger} />
 
       <DialogContent className="rounded-sm">
         <DialogHeader>

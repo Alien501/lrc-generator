@@ -29,10 +29,10 @@ export default function VoiceMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={!line}
-        render={<Button variant="outline" size="sm" title="Who sings this line" />}
+        render={<Button variant="ghost" size="sm" className="rounded-sm" title="Who sings this line" />}
       >
         <Icon name="mic" />
-        {singer?.name ?? "No singer"}
+        {singer?.name ?? "Singer"}
         {background && " · Background"}
       </DropdownMenuTrigger>
       <DropdownMenuContent className="rounded-sm">

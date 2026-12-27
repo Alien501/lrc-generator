@@ -1,6 +1,9 @@
 export interface SongTags {
   title?: string;
   artist?: string;
+  album?: string;
+  /** Seconds. */
+  duration?: number;
   cover?: Blob;
 }
 
@@ -8,11 +11,13 @@ export interface SongTags {
 export async function readSongTags(file: File): Promise<SongTags> {
   try {
     const { parseBlob } = await import("music-metadata");
-    const { common } = await parseBlob(file, { skipPostHeaders: true });
+    const { common, format } = await parseBlob(file, { skipPostHeaders: true });
     const picture = common.picture?.[0];
     return {
       title: common.title,
       artist: common.artist,
+      album: common.album,
+      duration: format.duration,
       cover: picture ? new Blob([new Uint8Array(picture.data)], { type: picture.format }) : undefined,
     };
   } catch {

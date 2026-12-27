@@ -5,6 +5,9 @@ export const decodeEntities = (text = "") => text.replace(/&(quot|amp|#39|apos|l
 
 export const CLIENT_NAME = "LRC Generator Web (https://github.com/Alien501/lrc-generator)";
 
+/** The provider asked for fewer requests. */
+export class ProviderBusyError extends Error {}
+
 /** GET with readable failures; null on 404. */
 export async function getText(url: string, provider: string, headers: Record<string, string> = {}) {
   let response: Response;
@@ -14,7 +17,7 @@ export async function getText(url: string, provider: string, headers: Record<str
     throw new Error(`${provider} could not be reached.`);
   }
   if (response.status === 404) return null;
-  if (response.status === 429) throw new Error(`${provider} is busy. Try again in a minute.`);
+  if (response.status === 429) throw new ProviderBusyError(`${provider} is busy. Try again in a minute.`);
   if (!response.ok) throw new Error(`${provider} answered ${response.status}.`);
   return response.text();
 }

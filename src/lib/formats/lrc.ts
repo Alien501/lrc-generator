@@ -1,10 +1,14 @@
-import { BLANK_LINE, DEFAULT_SINGERS, firstWordTime, textOf, wordsOf, type Line, type SyncMode, type Word } from "../lyrics";
+import { BLANK_LINE, firstWordTime, singersFor, textOf, wordsOf, type Line, type SyncMode, type Word } from "../lyrics";
 import { formatLrcTime } from "../time";
 import { plainResult, type ParsedLyrics } from "./plain";
 
 const LEADING_TIME = /^\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/;
 const WORD_TIME = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g;
 const METADATA = /^\[(ti|ar|al|by|re|ve|lr|length|offset):.*\]$/i;
+/** `v1: words…`, how some LRC files say who sings. */
+const SINGER = /^(v\d{1,4}):\s*/i;
+/** `[bg: <00:10.00>ooh…]`, background vocals on a row of their own. */
+const BACKGROUND = /^\[bg:\s*(.*)\]$/i;
 const OFFSET = /^\[offset:\s*([+-]?\d+)\s*\]$/i;
 
 const toSeconds = (min: string, sec: string, frac?: string) =>
@@ -12,11 +16,13 @@ const toSeconds = (min: string, sec: string, frac?: string) =>
 
 /**
  * LRC with line timestamps and optional `<mm:ss.xx>` word timestamps (enhanced / A2).
+ * Singer marks (`v1:`) and background rows (`[bg: …]`) are understood, not shown as words.
  * Text with no timestamps is read as plain lyrics, with LRC metadata rows dropped.
  */
 export function parseLrc(content: string): ParsedLyrics {
   const rows = content.split(/\r?\n/);
-  const entries: { time: number; text: string; words: Word[] | null }[] = [];
+  const entries: { time: number; text: string; words: Word[] | null; singer?: string }[] = [];
+  let lastSinger: string | undefined;
   let offset = 0;
 
   for (const raw of rows) {
@@ -29,6 +35,14 @@ export function parseLrc(content: string): ParsedLyrics {
       continue;
     }
 
+    const background = timedWords(row.match(BACKGROUND)?.[1] ?? "");
+    const backgroundTime = background?.find((w) => w.time != null)?.time;
+    if (background && backgroundTime != null) {
+      const words = background.map((w) => ({ ...w, background: true }));
+      entries.push({ time: backgroundTime, text: textOf(words), words, singer: lastSinger });
+      continue;
+    }
+
     const times: number[] = [];
     let rest = row;
     let m: RegExpMatchArray | null;
@@ -38,9 +52,13 @@ export function parseLrc(content: string): ParsedLyrics {
     }
     if (times.length === 0) continue;
 
+    const singer = rest.trimStart().match(SINGER)?.[1].toLowerCase();
+    if (singer) rest = rest.trimStart().replace(SINGER, "");
+    lastSinger = singer;
+
     const words = timedWords(rest);
     const text = words ? textOf(words) : rest.trim();
-    for (const time of times) entries.push({ time, text, words });
+    for (const time of times) entries.push({ time, text, words, singer });
   }
 
   if (entries.length === 0) {
@@ -50,7 +68,8 @@ export function parseLrc(content: string): ParsedLyrics {
   entries.sort((a, b) => a.time - b.time);
   const shift = (t: number | null) => (t == null ? null : Math.max(0, t + offset));
 
-  const lines: Line[] = entries.map(({ time, text, words }) => ({
+  const lines: Line[] = entries.map(({ time, text, words, singer }) => ({
+    ...(singer && { singer }),
     text,
     time: shift(time),
     words: words ? words.map((w) => ({ ...w, time: shift(w.time), end: shift(w.end) })) : wordsOf(text),
@@ -58,7 +77,7 @@ export function parseLrc(content: string): ParsedLyrics {
   lines.push({ ...BLANK_LINE });
 
   const mode: SyncMode = entries.some((e) => e.words) ? "word" : "line";
-  return { lines, mode, isSynced: true, singers: DEFAULT_SINGERS };
+  return { lines, mode, isSynced: true, singers: singersFor(entries.map((e) => e.singer)) };
 }
 
 /**
@@ -138,10 +157,11 @@ const wordByWord = (lines: Line[]) =>
 
 export function buildLrc(lines: Line[], mode: SyncMode, meta: LrcMeta) {
   const header = [
-    `[ti:${meta.title || "Title"}]`,
-    `[ar:${meta.artist || "Artist"}]`,
-    `[al:${meta.album || "Album"}]`,
-    `[lr:${meta.lyricist || "Unknown"}]`,
+    ...(meta.title ? [`[ti:${meta.title}]`] : []),
+    ...(meta.artist ? [`[ar:${meta.artist}]`] : []),
+    // Left out when unknown, or players would show the made-up value.
+    ...(meta.album ? [`[al:${meta.album}]`] : []),
+    ...(meta.lyricist ? [`[lr:${meta.lyricist}]`] : []),
     `[length:${meta.length || "00:00"}]`,
     `[by:${meta.by || "Generated with LRC Generator - Alien501"}]`,
     `[re:LRC Generator - ${mode === "word" ? "Word-by-Word" : "Line-by-Line"} Sync - Alien501]`,

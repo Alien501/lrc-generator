@@ -3,9 +3,13 @@ import {
   DEFAULT_SINGERS,
   firstWordTime,
   isBackgroundLine,
+  joinWord,
+  nudgeWord,
+  rewriteWords,
+  splitWord,
+  trackerFor,
   untimedLine,
   wordSpans,
-  wordsOf,
   type Line,
   type Singer,
   type SyncMode,
@@ -28,7 +32,14 @@ interface LyricsState {
   editCardIndex: number | null;
   /** Set when the lyrics were fetched online; shown next to them as the provider asks. */
   credit?: LyricsCredit;
+  canUndo: boolean;
+  canRedo: boolean;
 }
+
+/** The part of the state that undo brings back. */
+type Snapshot = Pick<LyricsState, "text" | "lines" | "singers" | "activeLine" | "tracker">;
+
+const HISTORY_LIMIT = 200;
 
 const startLine = (mode: SyncMode) => (mode === "line" ? -1 : 0);
 
@@ -41,11 +52,53 @@ const initialState: LyricsState = {
   activeLine: -1,
   tracker: 0,
   editCardIndex: null,
+  canUndo: false,
+  canRedo: false,
 };
 
 export class Lyrics extends Model<LyricsState> {
+  private past: Snapshot[] = [];
+  private future: Snapshot[] = [];
+  /** What the latest snapshot was taken for, so that one drag or one edit is one undo. */
+  private group: string | null = null;
+
   constructor() {
     super(initialState);
+  }
+
+  // --- Undo ---
+
+  /** Call before a change. Changes in a row with the same `group` undo together. */
+  private remember(group: string | null = null) {
+    if (group && group === this.group) return;
+    this.group = group;
+    this.past = [...this.past, this.snapshot()].slice(-HISTORY_LIMIT);
+    this.future = [];
+    this.setState({ canUndo: true, canRedo: false });
+  }
+
+  private snapshot = (): Snapshot => {
+    const { text, lines, singers, activeLine, tracker } = this.state;
+    return { text, lines, singers, activeLine, tracker };
+  };
+
+  private forget() {
+    this.past = [];
+    this.future = [];
+    this.group = null;
+    this.setState({ canUndo: false, canRedo: false });
+  }
+
+  undo = () => this.travel(this.past, this.future);
+
+  redo = () => this.travel(this.future, this.past);
+
+  private travel(from: Snapshot[], to: Snapshot[]) {
+    const target = from.pop();
+    if (!target) return;
+    to.push(this.snapshot());
+    this.group = null;
+    this.setState({ ...target, canUndo: this.past.length > 0, canRedo: this.future.length > 0 });
   }
 
   get hasText() {
@@ -73,6 +126,7 @@ export class Lyrics extends Model<LyricsState> {
   /** Any lyrics text: synced lyrics keep their timing and singers. */
   loadText = (content: string, credit?: LyricsCredit) => {
     const { lines, mode, singers } = parseLyrics(content);
+    this.forget();
     this.setState({
       credit,
       text: textOfLines(lines),
@@ -86,10 +140,12 @@ export class Lyrics extends Model<LyricsState> {
   };
 
   unload = () => {
+    this.forget();
     this.setState({ ...initialState });
   };
 
   setText = (text: string) => {
+    this.forget();
     this.setState({
       text,
       lines: parsePlain(text),
@@ -99,10 +155,17 @@ export class Lyrics extends Model<LyricsState> {
   };
 
   setMode = (mode: SyncMode) => {
-    this.setState({ mode, activeLine: startLine(mode), tracker: 0 });
+    if (mode !== this.state.mode) this.forget();
+    if (mode === "line") return this.setState({ mode, activeLine: startLine(mode), tracker: 0 });
+    // The first line with words; blank ones have nothing to sync.
+    const first = Math.max(0, this.state.lines.findIndex((line) => line.text !== ""));
+    this.setState({ mode, activeLine: first, tracker: trackerFor(this.state.lines[first]) });
   };
 
-  reset = () => this.setState(initialState);
+  reset = () => {
+    this.forget();
+    this.setState(initialState);
+  };
 
   // --- Line-by-line ---
 
@@ -110,6 +173,7 @@ export class Lyrics extends Model<LyricsState> {
   next = (time: number) => {
     const { activeLine, lines } = this.state;
     if (activeLine >= lines.length - 1) return;
+    this.remember();
     const target = activeLine + 1;
     this.updateLine(target, (line) => ({ ...line, time }));
     this.setState({ activeLine: target });
@@ -119,6 +183,7 @@ export class Lyrics extends Model<LyricsState> {
   prev = () => {
     const { activeLine } = this.state;
     if (activeLine < 0) return;
+    this.remember();
     this.updateLine(activeLine, (line) => ({ ...line, time: null }));
     this.setState({ activeLine: activeLine - 1 });
   };
@@ -141,6 +206,7 @@ export class Lyrics extends Model<LyricsState> {
   };
 
   setEditCardIndex = (idx: number | null) => {
+    this.group = null;
     this.setState({ editCardIndex: idx });
   };
 
@@ -149,6 +215,7 @@ export class Lyrics extends Model<LyricsState> {
   // Moves the tracker to `pos`: words it enters get a start, words it leaves get an end.
   // Moving back clears stamps past the tracker, so a part can simply be re-slid.
   track = (pos: number, time: number) => {
+    this.remember("track");
     this.updateLine(this.state.activeLine, (line) => {
       const spans = wordSpans(line.words);
       return {
@@ -167,9 +234,18 @@ export class Lyrics extends Model<LyricsState> {
     this.setState({ tracker: pos });
   };
 
+  /** On to the next line that has words; blank lines have nothing to sync. Stays on the last one. */
+  private advance() {
+    const { activeLine, lines } = this.state;
+    const next = lines.findIndex((line, i) => i > activeLine && line.text !== "");
+    if (next >= 0) this.goToLine(next);
+  }
+
+  /** Clears the line's timing, to sync it again. */
   resetWordByWord = () => {
     const words = this.state.lines[this.state.activeLine]?.words ?? [];
     if (!words.some((w) => w.time != null || w.end != null)) return;
+    this.remember();
     this.updateLine(this.state.activeLine, (line) => ({
       ...line,
       words: line.words.map((word) => ({ ...word, time: null, end: null })),
@@ -179,27 +255,27 @@ export class Lyrics extends Model<LyricsState> {
 
   // Called when the tracker is released: advances once the whole line has been slid through.
   finishTrack = () => {
+    this.group = null;
     const { activeLine, lines } = this.state;
     const words = lines[activeLine]?.words ?? [];
-    if (words[words.length - 1]?.end == null || activeLine >= lines.length - 1) return;
-    this.setState({ activeLine: activeLine + 1, tracker: 0 });
+    if (words[words.length - 1]?.end != null) this.advance();
   };
 
   /** Shifts a stamped line by `delta` seconds and makes it active. */
   adjustLine = (index: number, delta: number) => {
+    if (delta !== 0) this.remember();
     this.updateLine(index, (line) => (line.time == null ? line : { ...line, time: line.time + delta }));
     this.setState({ activeLine: index });
   };
 
   renameLine = (index: number, text: string) => {
-    this.updateLine(index, (line) => ({
-      ...line,
-      text,
-      words: wordsOf(text).map((w) => ({ ...w, background: isBackgroundLine(line) || undefined })),
-    }));
+    this.remember(`rename ${index}`);
+    // Compared with the line as it was before typing began, so nothing is lost on the way.
+    const before = this.past[this.past.length - 1].lines[index]?.words ?? [];
+    this.updateLine(index, (line) => ({ ...line, text, words: rewriteWords(before, text) }));
   };
 
-  /** Inserts, duplicates or removes the line below `index`. */
+  /** Inserts or duplicates below the line at `index`, or removes that line. */
   upsertLine = (index: number, text: string, update?: "insert" | "remove" | "duplicate") => {
     const lines = [...this.state.lines];
     const hasSentinel = lines.length > 0 && lines[lines.length - 1].text === "";
@@ -212,10 +288,13 @@ export class Lyrics extends Model<LyricsState> {
       if (!body[index]) return;
       body.splice(index + 1, 0, { ...untimedLine(body[index].text), singer: body[index].singer });
     } else if (update === "remove") {
-      if (index + 1 < body.length) body.splice(index + 1, 1);
+      if (!body[index]) return;
+      body.splice(index, 1);
     }
+    this.remember();
 
-    this.setState({ lines: [...body, sentinel], text: textOfLines([...body, sentinel]) });
+    const activeLine = Math.min(this.state.activeLine, body.length - 1);
+    this.setState({ lines: [...body, sentinel], text: textOfLines([...body, sentinel]), activeLine });
   };
 
   // --- Word-by-word, holding a button: press when a word starts, release when it ends ---
@@ -229,6 +308,7 @@ export class Lyrics extends Model<LyricsState> {
   holdStart = (time: number) => {
     const index = this.nextHeldWord();
     if (index == null) return;
+    this.remember();
     const { start, end } = wordSpans(this.state.lines[this.state.activeLine].words)[index];
     this.updateWord(index, (w) => ({ ...w, time, end: null }));
     this.setState({ tracker: start + (end - start) / 2 });
@@ -243,25 +323,34 @@ export class Lyrics extends Model<LyricsState> {
     if (word.time == null) return;
     this.updateWord(index, (w) => ({ ...w, end: time > w.time! ? time : w.time! + 0.05 }));
     this.setState({ tracker: wordSpans(lines[activeLine].words)[index].end });
-    if (index === lines[activeLine].words.length - 1 && activeLine < lines.length - 1) {
-      this.setState({ activeLine: activeLine + 1, tracker: 0 });
-    }
+    if (index === lines[activeLine].words.length - 1) this.advance();
   };
 
-  /** Clears the last stamped word, stepping back to the previous line when this one has none. */
-  undoHold = () => {
+  // --- One word at a time: its timing, and its syllables ---
+
+  /** Moves a word's start or end by `delta` seconds. */
+  nudgeWord = (index: number, edge: "time" | "end", delta: number) =>
+    this.editWords((words) => nudgeWord(words, index, edge, delta));
+
+  /** Cuts a word into syllables after its first `at` letters. */
+  splitWord = (index: number, at: number) => this.editWords((words) => splitWord(words, index, at));
+
+  /** Joins a syllable with the one after it. */
+  joinWord = (index: number) => this.editWords((words) => joinWord(words, index));
+
+  private editWords(edit: (words: Word[]) => Word[]) {
     const { activeLine, lines } = this.state;
-    const words = lines[activeLine]?.words ?? [];
-    const last = words.map((w) => w.time != null).lastIndexOf(true);
-    if (last < 0) {
-      if (activeLine === 0) return;
-      this.setState({ activeLine: activeLine - 1 });
-      if (lines[activeLine - 1].words.some((w) => w.time != null)) this.undoHold();
-      return;
-    }
-    this.updateWord(last, (w) => ({ ...w, time: null, end: null }));
-    this.setState({ tracker: wordSpans(words)[last].start });
-  };
+    const line = lines[activeLine];
+    if (!line) return;
+    const words = edit(line.words);
+    if (words === line.words) return;
+    this.remember();
+    // The line starts with its first word, wherever that moves to.
+    const time = line.time == null ? null : (words[0]?.time ?? line.time);
+    const next = { ...line, words, time };
+    this.updateLine(activeLine, () => next);
+    this.setState({ tracker: trackerFor(next) });
+  }
 
   private updateWord(index: number, update: (word: Word) => Word) {
     this.updateLine(this.state.activeLine, (line) => ({
@@ -272,6 +361,7 @@ export class Lyrics extends Model<LyricsState> {
 
   /** Moves every stamp by `delta` seconds, for lyrics that are all a little early or late. */
   shiftAll = (delta: number) => {
+    this.remember();
     const move = (t: number | null) => (t == null ? null : Math.max(0, t + delta));
     this.setState({
       lines: this.state.lines.map((line) => ({
@@ -285,10 +375,12 @@ export class Lyrics extends Model<LyricsState> {
   // --- Singers and background vocals ---
 
   tagSinger = (index: number, singer: string | undefined) => {
+    this.remember();
     this.updateLine(index, (line) => ({ ...line, singer }));
   };
 
   toggleBackground = (index: number) => {
+    this.remember();
     this.updateLine(index, (line) => {
       const background = !isBackgroundLine(line);
       return { ...line, words: line.words.map((w) => ({ ...w, background: background || undefined })) };
@@ -296,6 +388,7 @@ export class Lyrics extends Model<LyricsState> {
   };
 
   renameSinger = (id: string, name: string) => {
+    this.remember(`singer ${id}`);
     this.setState({ singers: this.state.singers.map((s) => (s.id === id ? { ...s, name } : s)) });
   };
 
@@ -307,6 +400,8 @@ export class Lyrics extends Model<LyricsState> {
   goToLine = (index: number) => {
     const { lines } = this.state;
     if (lines.length === 0) return;
-    this.setState({ activeLine: Math.max(0, Math.min(index, lines.length - 1)), tracker: 0 });
+    const activeLine = Math.max(0, Math.min(index, lines.length - 1));
+    this.group = null;
+    this.setState({ activeLine, tracker: trackerFor(lines[activeLine]) });
   };
 }

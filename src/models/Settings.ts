@@ -1,3 +1,4 @@
+import type { SyncMode } from "@/lib/lyrics";
 import { applyTheme, followSystemTheme, type Theme } from "@/lib/theme";
 import { Model } from "./Model";
 
@@ -17,14 +18,17 @@ interface SettingsState {
   /** How late the user's taps land; every new stamp is moved this much earlier. */
   reactionOffsetMs: number;
   shareCard: ShareCardStyle;
+  /** Sync screens whose first-time guide has been seen. */
+  guidesSeen: SyncMode[];
 }
 
 const KEY = "lrc-generator:settings";
 const defaults: SettingsState = {
   theme: "system",
-  wordSyncMethod: "slide",
+  wordSyncMethod: "hold",
   reactionOffsetMs: 0,
   shareCard: { background: "blurredArt", shape: "square", showArtwork: true, showDetails: true },
+  guidesSeen: [],
 };
 
 const stored = (): SettingsState => {

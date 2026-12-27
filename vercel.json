@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/batch",
+      "destination": "/batch.html"
+    },
+    {
+      "source": "/menu",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/line",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/word",
+      "destination": "/index.html"
+    }
+  ]
+}
