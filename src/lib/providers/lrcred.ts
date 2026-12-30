@@ -1,5 +1,5 @@
-import { CLIENT_NAME, decodeEntities, getJson, getText } from "./remote";
-import type { LyricsProvider } from "./types";
+import { CLIENT_NAME, decodeEntities, getJson, getText } from "@/lib/providers/remote";
+import type { LyricsProvider } from "@/lib/providers/types";
 
 interface Hit {
   isrc: string;

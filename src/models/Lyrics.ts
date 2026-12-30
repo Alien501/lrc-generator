@@ -16,7 +16,7 @@ import {
   type Word,
 } from "@/lib/lyrics";
 import type { FetchedLyrics, LyricsCredit } from "@/lib/providers/types";
-import { Model } from "./Model";
+import { Model } from "@/models/Model";
 
 export type { Line, Singer, SyncMode, Word } from "@/lib/lyrics";
 
@@ -101,10 +101,6 @@ export class Lyrics extends Model<LyricsState> {
     this.setState({ ...target, canUndo: this.past.length > 0, canRedo: this.future.length > 0 });
   }
 
-  get hasText() {
-    return this.state.text.trim() !== "";
-  }
-
   /** Loads an .lrc, .ttml or .txt file. Resolves with the detected mode: "word" when words are timed. */
   load = async (file: File): Promise<SyncMode> => {
     this.unload();
@@ -158,7 +154,10 @@ export class Lyrics extends Model<LyricsState> {
     if (mode !== this.state.mode) this.forget();
     if (mode === "line") return this.setState({ mode, activeLine: startLine(mode), tracker: 0 });
     // The first line with words; blank ones have nothing to sync.
-    const first = Math.max(0, this.state.lines.findIndex((line) => line.text !== ""));
+    const first = Math.max(
+      0,
+      this.state.lines.findIndex((line) => line.text !== ""),
+    );
     this.setState({ mode, activeLine: first, tracker: trackerFor(this.state.lines[first]) });
   };
 
@@ -186,13 +185,6 @@ export class Lyrics extends Model<LyricsState> {
     this.remember();
     this.updateLine(activeLine, (line) => ({ ...line, time: null }));
     this.setState({ activeLine: activeLine - 1 });
-  };
-
-  getLineSiblings = (index: number): { prev: Line | null; next: Line | null } | null => {
-    const { lines } = this.state;
-    if (index < 0 || index > lines.length - 1) return null;
-    const real = (l: Line | undefined) => (l && l.text !== "" ? l : null);
-    return { prev: real(lines[index - 1]), next: real(lines[index + 1]) };
   };
 
   /** Index of the last line that has started by `position`, or -1. */
@@ -362,7 +354,7 @@ export class Lyrics extends Model<LyricsState> {
   /** Moves every stamp by `delta` seconds, for lyrics that are all a little early or late. */
   shiftAll = (delta: number) => {
     this.remember();
-    const move = (t: number | null) => (t == null ? null : Math.max(0, t + delta));
+    const move = (t: number | null) => (t == null ? null : Math.max(0, Math.round((t + delta) * 1000) / 1000));
     this.setState({
       lines: this.state.lines.map((line) => ({
         ...line,

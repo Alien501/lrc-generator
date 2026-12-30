@@ -18,7 +18,6 @@ export type IconName =
   | "close"
   | "code"
   | "coffee"
-  | "copy"
   | "download"
   | "duplicate"
   | "edit"
@@ -27,7 +26,6 @@ export type IconName =
   | "folder"
   | "forward-5"
   | "github"
-  | "globe"
   | "home"
   | "info"
   | "laptop-issue"
@@ -47,14 +45,17 @@ export type IconName =
   | "search"
   | "settings"
   | "share"
-  | "tag"
   | "telegram"
   | "timer"
   | "undo"
   | "warning";
 
+// Where the tint is only a disc behind the glyph it is left out: in a button it reads as a second button.
+const DISC = '<g opacity=".35"><circle cx="12" cy="12" r="10"/></g>';
+
 // The class keeps component styles that size bare <svg>s (like the Button's) from shrinking the icon.
-const markup = (name: IconName) => svgs[`../../assets/icons/${name}.svg`].replace("<svg ", '<svg class="size-full" ');
+const markup = (name: IconName) =>
+  svgs[`../../assets/icons/${name}.svg`].replace(DISC, "").replace("<svg ", '<svg class="size-full" ');
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   return (

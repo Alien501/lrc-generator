@@ -21,7 +21,8 @@ export function factsFromName(fileName: string): Pick<SongFacts, "title" | "arti
   return title.length ? { artist: artist.trim(), title: title.join(" - ").trim() } : { artist: "", title: name };
 }
 
-export const queryFor = (song: SongFacts) => `${bareTitle(song.title)} ${song.artist.split(/[,;&/]|\bfeat\b/i)[0]}`.trim();
+export const queryFor = (song: SongFacts) =>
+  `${bareTitle(song.title)} ${song.artist.split(/[,;&/]|\bfeat\b/i)[0]}`.trim();
 
 const sameTitle = (a: string, b: string) => {
   const key = (title: string) => plainWords(bareTitle(title)).join(" ");

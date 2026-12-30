@@ -1,5 +1,5 @@
 import { lyricsProviders, type FetchedLyrics, type LyricsResult, type ProviderId } from "@/lib/providers";
-import { Model } from "./Model";
+import { Model } from "@/models/Model";
 
 type Status<T> = { state: "loading" } | { state: "done"; value: T } | { state: "failed"; error: string };
 

@@ -1,4 +1,4 @@
-import { firstWordTime, type Line } from "./lyrics";
+import { firstWordTime, type Line } from "@/lib/lyrics";
 
 const DEFAULT_WORD_DURATION = 0.3;
 const MIN_WORD_DURATION = 0.05;

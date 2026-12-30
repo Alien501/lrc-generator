@@ -1,14 +1,22 @@
-import type { Line, Singer, SyncMode } from "../lyrics";
-import { buildLrc, type LrcMeta } from "./lrc";
-import { buildSrt } from "./srt";
-import { buildTtml } from "./ttml";
+import type { Line, Singer, SyncMode } from "@/lib/lyrics";
+import { buildLrc, type LrcMeta } from "@/lib/formats/lrc";
+import { buildSrt } from "@/lib/formats/srt";
+import { buildTtml } from "@/lib/formats/ttml";
 
 export type ExportFormat = "lrc" | "ttml" | "srt";
 
 export const EXPORT_FORMATS: { id: ExportFormat; label: string; about: string }[] = [
   { id: "lrc", label: "LRC", about: "Works in most music players." },
-  { id: "ttml", label: "TTML", about: "The Apple Music / Better Lyrics format. Keeps singers, background vocals and syllables." },
-  { id: "srt", label: "SRT", about: "Subtitles for lyric videos: each line stays on screen until the next one starts." },
+  {
+    id: "ttml",
+    label: "TTML",
+    about: "The Apple Music / Better Lyrics format. Keeps singers, background vocals and syllables.",
+  },
+  {
+    id: "srt",
+    label: "SRT",
+    about: "Subtitles for lyric videos: each line stays on screen until the next one starts.",
+  },
 ];
 
 export interface LyricsDocument {

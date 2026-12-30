@@ -39,7 +39,16 @@ export function zipTexts(files: { path: string; content: string }[]): Blob {
     const data = encoder.encode(file.content);
     const crc = crc32(data);
     const shared: [number, 2 | 4][] = [
-      [20, 2], [UTF8_NAMES, 2], [0, 2], [0, 2], [DATE, 2], [crc, 4], [data.length, 4], [data.length, 4], [name.length, 2], [0, 2],
+      [20, 2],
+      [UTF8_NAMES, 2],
+      [0, 2],
+      [0, 2],
+      [DATE, 2],
+      [crc, 4],
+      [data.length, 4],
+      [data.length, 4],
+      [name.length, 2],
+      [0, 2],
     ];
     const local = record([0x04034b50, 4], ...shared);
     const central = record([0x02014b50, 4], [20, 2], ...shared, [0, 2], [0, 2], [0, 2], [0, 4], [offset, 4]);
@@ -49,6 +58,15 @@ export function zipTexts(files: { path: string; content: string }[]): Blob {
     indexSize += central.length + name.length;
   }
 
-  const end = record([0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [indexSize, 4], [offset, 4], [0, 2]);
+  const end = record(
+    [0x06054b50, 4],
+    [0, 2],
+    [0, 2],
+    [files.length, 2],
+    [files.length, 2],
+    [indexSize, 4],
+    [offset, 4],
+    [0, 2],
+  );
   return new Blob([...body, ...index, end] as BlobPart[], { type: "application/zip" });
 }

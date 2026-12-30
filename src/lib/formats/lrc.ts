@@ -1,6 +1,15 @@
-import { BLANK_LINE, firstWordTime, singersFor, textOf, wordsOf, type Line, type SyncMode, type Word } from "../lyrics";
-import { formatLrcTime } from "../time";
-import { plainResult, type ParsedLyrics } from "./plain";
+import {
+  BLANK_LINE,
+  firstWordTime,
+  singersFor,
+  textOf,
+  wordsOf,
+  type Line,
+  type SyncMode,
+  type Word,
+} from "@/lib/lyrics";
+import { formatLrcTime } from "@/lib/time";
+import { plainResult, type ParsedLyrics } from "@/lib/formats/plain";
 
 const LEADING_TIME = /^\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/;
 const WORD_TIME = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g;
@@ -62,7 +71,12 @@ export function parseLrc(content: string): ParsedLyrics {
   }
 
   if (entries.length === 0) {
-    return plainResult(rows.map((r) => r.trim()).filter((r) => r && !METADATA.test(r)).join("\n"));
+    return plainResult(
+      rows
+        .map((r) => r.trim())
+        .filter((r) => r && !METADATA.test(r))
+        .join("\n"),
+    );
   }
 
   entries.sort((a, b) => a.time - b.time);

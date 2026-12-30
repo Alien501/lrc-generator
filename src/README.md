@@ -1,54 +1,48 @@
 # Code guide
 
-State and logic live in **models** (plain classes). Components only **read** state and **call** methods.
+Visual and interaction rules live in [DESIGN.md](../DESIGN.md); the checkable ones run as `src/design.test.ts`.
+
+State and logic live in **models** (plain classes). Components read state and call methods; they hold no business logic.
 
 ```
-models/     Song, Lyrics, UI: state + actions, one shared instance each (models/index.ts)
-lib/        Pure helpers with no state: LRC building, time formatting
-components/ UI only
-pages/      Route-level screens
+pages/        One file per route. Composes features, owns nothing else.
+features/     Everything a screen is made of, grouped by what it is for:
+  home/         header, welcome, song workspace
+  sync/         sync layout, top and bottom bars, line rows, word focus, hold pad, menus
+  lyrics/       the lyrics text box, credit line
+  player/       music player
+  preview/      karaoke preview and its drawer
+  fetch/ save/ share/ settings/ batch/ site/
+components/   Shared building blocks: ui/ primitives (shadcn), icons, FileInput, Modal
+models/       Song, Lyrics, Batch, Settings…: state + actions, one shared instance each (models/index.ts)
+lib/          Pure functions with no state: formats, providers, matching, time
 ```
+
+Imports always use the `@/` alias, and every component is a named export.
 
 ## Reading and changing state
 
 ```tsx
 import { song, lyrics } from "@/models";
 
-const playing = song.use((s) => s.playing);   // re-renders only when `playing` changes
-<button onClick={song.toggle} />               // actions are plain methods
-lyrics.next(song.currentTime);                 // models can be used together anywhere
+const playing = song.use((s) => s.playing); // re-renders only when `playing` changes
+<button onClick={song.toggle} />             // actions are plain methods
+lyrics.next(stampTime());                     // models can be used together anywhere
 ```
 
-- Select the smallest value you need. A selector must return a primitive or an existing reference, never a new `{}`/`[]` (that re-renders forever).
+- Select the smallest value you need. A selector must return a primitive or an existing reference, never a new `{}`/`[]`.
 - Outside React (event handlers, other models), use `model.getState()` or getters, not `use()`.
 
 ## Adding a feature
 
-**New behaviour on an existing model**: add a method to the class and update state with `setState`:
+- **New behaviour**: add an arrow-property method to the model and update state with `setState`.
+- **New model**: extend `Model`, export one instance from `models/index.ts`, and reset it in `resetSession` if it holds session data.
+- **New format or matching rule**: a pure function in `lib/`, with a test next to it.
+- **New screen part**: a component in the feature folder it belongs to; a route only if it is a new page.
 
-```ts
-// models/Song.ts
-setRate = (rate: number) => {
-    this.howl?.rate(rate);
-    this.setState({ rate });   // add `rate` to SongState + initialState too
-};
-```
+## Motion
 
-Then use it in any component: `song.use((s) => s.rate)` / `song.setRate(1.5)`.
-
-**New model**: extend `Model`, then export one instance from `models/index.ts` (and reset it in `resetSession` if needed):
-
-```ts
-export class Settings extends Model<{ theme: "light" | "dark" }> {
-    constructor() { super({ theme: "light" }); }
-    toggleTheme = () => this.setState({ theme: this.state.theme === "light" ? "dark" : "light" });
-}
-```
-
-**New export format or formatting logic**: add a pure function in `lib/` that takes data and returns a value.
-
-## Rules of thumb
-
-- No business logic in components; if it's more than calling a method, it belongs in a model or `lib/`.
-- Write actions as arrow properties (`name = () => {}`) so they can be passed straight to `onClick`.
-- Keep UI-only state (hover, drag, refs) in the component with `useState`/`useRef`.
+Tokens live in `index.css`: `ease-out` (0.23, 1, 0.32, 1) for things arriving or leaving, `ease-in-out` (0.77, 0, 0.175, 1)
+for things moving on screen, `ease-drawer` for sheets. Durations: press 160 ms, popovers 200 ms, dialogs 250 ms in and
+200 ms out, drawers about 450 ms. Things used many times a minute (next line, hold) barely animate. Animate `transform`
+and `opacity`, never `transition: all`. Reduced motion keeps the fades and drops the movement.

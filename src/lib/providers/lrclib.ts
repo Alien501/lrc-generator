@@ -1,5 +1,5 @@
-import { CLIENT_NAME, decodeEntities, getJson } from "./remote";
-import type { LyricsProvider, LyricsResult } from "./types";
+import { CLIENT_NAME, decodeEntities, getJson } from "@/lib/providers/remote";
+import type { LyricsProvider, LyricsResult } from "@/lib/providers/types";
 
 interface Row {
   id: number;

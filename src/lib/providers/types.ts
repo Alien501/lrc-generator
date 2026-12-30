@@ -79,7 +79,6 @@ export const ranked = (results: LyricsResult[], songDuration: number, query = ""
     coreTitle(r.title) === wanted || `${coreTitle(r.title)} ${words(r.artist).join(" ")}`.startsWith(wanted)
       ? 0
       : 1 + Math.round((1 - relevance(r, query)) * 4);
-  const score = (r: LyricsResult) =>
-    match(r) * 100 + (matchesLength(r, songDuration) ? 0 : 10) + timingScore[r.timing];
+  const score = (r: LyricsResult) => match(r) * 100 + (matchesLength(r, songDuration) ? 0 : 10) + timingScore[r.timing];
   return [...results].sort((a, b) => score(a) - score(b));
 };

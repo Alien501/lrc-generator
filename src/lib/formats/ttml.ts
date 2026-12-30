@@ -1,6 +1,16 @@
-import { BLANK_LINE, DEFAULT_SINGERS, firstWordTime, textOf, wordsOf, type Line, type Singer, type SyncMode, type Word } from "../lyrics";
-import { formatTtmlTime, parseTtmlTime } from "../time";
-import { plainResult, type ParsedLyrics } from "./plain";
+import {
+  BLANK_LINE,
+  DEFAULT_SINGERS,
+  firstWordTime,
+  textOf,
+  wordsOf,
+  type Line,
+  type Singer,
+  type SyncMode,
+  type Word,
+} from "@/lib/lyrics";
+import { formatTtmlTime, parseTtmlTime } from "@/lib/time";
+import { plainResult, type ParsedLyrics } from "@/lib/formats/plain";
 
 const TTML_NS = "http://www.w3.org/ns/ttml";
 const TTM_NS = "http://www.w3.org/ns/ttml#metadata";
@@ -133,14 +143,14 @@ export function buildTtml(
   mode: SyncMode,
   { singers, duration, language = "en" }: { singers: Singer[]; duration?: number; language?: string },
 ) {
-  const startOf = (line: Line) => (mode === "word" ? firstWordTime(line) ?? line.time : line.time);
+  const startOf = (line: Line) => (mode === "word" ? (firstWordTime(line) ?? line.time) : line.time);
   const timed = lines.filter((l) => startOf(l) != null).sort((a, b) => startOf(a)! - startOf(b)!);
   const sung = timed.filter((l) => l.text !== "");
   const used = new Set(sung.map((l) => l.singer));
 
   const endOf = (line: Line, next: Line | undefined, fallback?: number) => {
     const start = startOf(line)!;
-    const wordEnd = mode === "word" ? line.words[line.words.length - 1]?.end ?? null : null;
+    const wordEnd = mode === "word" ? (line.words[line.words.length - 1]?.end ?? null) : null;
     const candidate = wordEnd ?? (next ? startOf(next) : null) ?? fallback ?? null;
     return candidate == null || candidate <= start ? start + 4 : candidate;
   };

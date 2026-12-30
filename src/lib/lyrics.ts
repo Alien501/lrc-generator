@@ -37,8 +37,7 @@ export const singersFor = (ids: (string | undefined)[]): Singer[] => {
   return [...DEFAULT_SINGERS, ...extra.map((id) => ({ id, name: `Singer ${id.replace(/^v/, "")}` }))];
 };
 
-export const wordsOf = (text: string): Word[] =>
-  text.split(" ").map((word) => ({ text: word, time: null, end: null }));
+export const wordsOf = (text: string): Word[] => text.split(" ").map((word) => ({ text: word, time: null, end: null }));
 
 export const textOf = (words: Word[]) =>
   words.map((w, i) => (w.joinsNext || i === words.length - 1 ? w.text : `${w.text} `)).join("");
@@ -148,7 +147,11 @@ export const rewriteWords = (words: Word[], text: string): Word[] => {
   let head = 0;
   while (head < Math.min(before.length, after.length) && unchanged(head, head)) head++;
   let tail = 0;
-  while (tail < Math.min(before.length, after.length) - head && unchanged(before.length - 1 - tail, after.length - 1 - tail)) tail++;
+  while (
+    tail < Math.min(before.length, after.length) - head &&
+    unchanged(before.length - 1 - tail, after.length - 1 - tail)
+  )
+    tail++;
 
   const background = words[0]?.background;
   return after.flatMap((word, i): Word[] => {

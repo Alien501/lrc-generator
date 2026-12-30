@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { lrclib } from "./lrclib";
-import { lrcRed } from "./lrcred";
-import { CLIENT_NAME } from "./remote";
-import { ranked, type LyricsResult } from "./types";
-import { unison } from "./unison";
+import { lrclib } from "@/lib/providers/lrclib";
+import { lrcRed } from "@/lib/providers/lrcred";
+import { CLIENT_NAME } from "@/lib/providers/remote";
+import { ranked, type LyricsResult } from "@/lib/providers/types";
+import { unison } from "@/lib/providers/unison";
 
 function serve(routes: Record<string, unknown>) {
   const calls: { url: string; headers: Record<string, string> }[] = [];
@@ -39,7 +39,9 @@ describe("lyrics providers", () => {
 
   it("LRC.RED: found by ISRC, downloaded as TTML, credited with a link to the song", async () => {
     serve({
-      "/search.json": { hits: [{ isrc: "GBUM71029604", title: "Bohemian Rhapsody", artist: "Queen", duration: 356.52 }] },
+      "/search.json": {
+        hits: [{ isrc: "GBUM71029604", title: "Bohemian Rhapsody", artist: "Queen", duration: 356.52 }],
+      },
       "/s/GBUM71029604.ttml": '<tt xmlns="http://www.w3.org/ns/ttml"></tt>',
     });
     const provider = lrcRed();
@@ -54,7 +56,15 @@ describe("lyrics providers", () => {
     serve({
       "/lyrics/search": {
         success: true,
-        data: [{ id: 26067, videoId: "BSTsnWoslP4", song: "Bohemian Rhapsody", syncType: "richsync", submitter: { keyId: "abc", displayName: "NooBot" } }],
+        data: [
+          {
+            id: 26067,
+            videoId: "BSTsnWoslP4",
+            song: "Bohemian Rhapsody",
+            syncType: "richsync",
+            submitter: { keyId: "abc", displayName: "NooBot" },
+          },
+        ],
       },
       "/lyrics/26067": { success: true, data: { lyrics: "<tt></tt>", format: "ttml" } },
     });
@@ -74,7 +84,14 @@ describe("lyrics providers", () => {
 
   it("ranks the right length first, then the richest timing", () => {
     const result = (id: string, timing: LyricsResult["timing"], duration: number): LyricsResult => ({
-      provider: "lrclib", id, title: id, artist: "", album: "", timing, duration, credit: { source: "", url: "" },
+      provider: "lrclib",
+      id,
+      title: id,
+      artist: "",
+      album: "",
+      timing,
+      duration,
+      credit: { source: "", url: "" },
     });
     const order = ranked(
       [result("plain-right", "plain", 200), result("word-wrong", "word", 150), result("word-right", "word", 201)],
@@ -85,7 +102,13 @@ describe("lyrics providers", () => {
 
   it("puts the exact title first, ahead of results that only share its words", () => {
     const result = (title: string, artist: string, timing: LyricsResult["timing"]): LyricsResult => ({
-      provider: "lrclib", id: title + artist, title, artist, album: "", timing, credit: { source: "", url: "" },
+      provider: "lrclib",
+      id: title + artist,
+      title,
+      artist,
+      album: "",
+      timing,
+      credit: { source: "", url: "" },
     });
     const order = ranked(
       [

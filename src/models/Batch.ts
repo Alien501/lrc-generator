@@ -2,9 +2,15 @@ import { convertLyrics, type BatchFormat } from "@/lib/batch/convert";
 import type { SongFile } from "@/lib/batch/folder";
 import { factsFromName, matchesFor, queryFor, type SongFacts } from "@/lib/batch/match";
 import { zipTexts } from "@/lib/batch/zip";
-import { lyricsProviders, ProviderBusyError, type FetchedLyrics, type LyricsProvider, type LyricsResult } from "@/lib/providers";
+import {
+  lyricsProviders,
+  ProviderBusyError,
+  type FetchedLyrics,
+  type LyricsProvider,
+  type LyricsResult,
+} from "@/lib/providers";
 import { readSongTags, type SongTags } from "@/lib/songTags";
-import { Model } from "./Model";
+import { Model } from "@/models/Model";
 
 export type BatchStatus =
   | { state: "waiting" }
@@ -146,7 +152,8 @@ export class Batch extends Model<BatchState> {
         const fetched = await this.fetch(result, run);
         if (run !== this.run) return song.status;
         // Sure of the song, but these turned out to have no timing: try the next.
-        if (fetched && (await this.save(song.id, fetched, facts))) return { state: "saved", source: result.credit.source };
+        if (fetched && (await this.save(song.id, fetched, facts)))
+          return { state: "saved", source: result.credit.source };
       }
       if (possible.length) return { state: "review", options: possible };
       return errors.length ? { state: "failed", error: errors.join(" ") } : { state: "missing" };

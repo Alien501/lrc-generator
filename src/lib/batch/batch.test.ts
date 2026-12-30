@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { Batch } from "@/models/Batch";
 import { ProviderBusyError, type LyricsProvider, type LyricsResult } from "@/lib/providers";
-import { convertLyrics } from "./convert";
-import { listSongs, songsFromFiles, type SongFile } from "./folder";
-import { factsFromName, isSure, matchesFor, queryFor } from "./match";
-import { zipTexts } from "./zip";
+import { convertLyrics } from "@/lib/batch/convert";
+import { listSongs, songsFromFiles, type SongFile } from "@/lib/batch/folder";
+import { factsFromName, isSure, matchesFor, queryFor } from "@/lib/batch/match";
+import { zipTexts } from "@/lib/batch/zip";
 
 const song = { title: "Evening Bells", artist: "The Harbour", album: "", duration: 200 };
 const result = (patch: Partial<LyricsResult> = {}): LyricsResult => ({
@@ -81,11 +81,19 @@ describe("a batch", () => {
   const provider = (search: LyricsProvider["search"]): LyricsProvider => ({
     id: "lrclib",
     search,
-    fetch: async (r) => ({ content: r.id === "plain" ? "No times" : "[00:01.00]Hi", extension: "lrc", credit: r.credit }),
+    fetch: async (r) => ({
+      content: r.id === "plain" ? "No times" : "[00:01.00]Hi",
+      extension: "lrc",
+      credit: r.credit,
+    }),
   });
   const wait = vi.fn(async () => {});
   const batchWith = (search: LyricsProvider["search"]) =>
-    new Batch({ providers: [provider(search)], wait, readTags: async (f) => ({ ...factsFromName(f.name), duration: 200 }) });
+    new Batch({
+      providers: [provider(search)],
+      wait,
+      readTags: async (f) => ({ ...factsFromName(f.name), duration: 200 }),
+    });
   const states = (batch: Batch) => batch.getState().songs.map((s) => s.status.state);
 
   it("saves sure matches, asks about others, and reports the rest", async () => {
@@ -95,7 +103,9 @@ describe("a batch", () => {
       if (query.startsWith("Unsure")) return [result({ title: "Unsure", artist: "Harbour", duration: 100 })];
       return [];
     });
-    batch.choose(["Harbour - Evening Bells.mp3", "Harbour - Unsure.mp3", "Harbour - Nothing.mp3"].map((n) => file(n, saved)));
+    batch.choose(
+      ["Harbour - Evening Bells.mp3", "Harbour - Unsure.mp3", "Harbour - Nothing.mp3"].map((n) => file(n, saved)),
+    );
     await batch.start();
 
     expect(states(batch)).toEqual(["saved", "review", "missing"]);
@@ -158,8 +168,16 @@ describe("a batch", () => {
 
 describe("files", () => {
   it("knows which picked songs already have lyrics", () => {
-    const songs = songsFromFiles([new File([], "b.mp3"), new File([], "a.flac"), new File([], "b.lrc"), new File([], "cover.jpg")]);
-    expect(songs.map((s) => [s.path, s.hasLyrics])).toEqual([["a.flac", false], ["b.mp3", true]]);
+    const songs = songsFromFiles([
+      new File([], "b.mp3"),
+      new File([], "a.flac"),
+      new File([], "b.lrc"),
+      new File([], "cover.jpg"),
+    ]);
+    expect(songs.map((s) => [s.path, s.hasLyrics])).toEqual([
+      ["a.flac", false],
+      ["b.mp3", true],
+    ]);
   });
 
   it("walks a folder and saves beside each song", async () => {
@@ -168,14 +186,26 @@ describe("files", () => {
     const folder = (name: string, entries: object[]) => ({
       kind: "directory",
       name,
-      async *values() { yield* entries; },
+      async *values() {
+        yield* entries;
+      },
       getFileHandle: async (file: string) => ({
-        createWritable: async () => ({ write: async (text: string) => void written.push(`${name}/${file}: ${text}`), close: async () => {} }),
+        createWritable: async () => ({
+          write: async (text: string) => void written.push(`${name}/${file}: ${text}`),
+          close: async () => {},
+        }),
       }),
     });
-    const root = folder("Music", [handle("one.mp3"), handle("one.ttml"), folder("Album", [handle("two.m4a"), handle("art.png")])]);
+    const root = folder("Music", [
+      handle("one.mp3"),
+      handle("one.ttml"),
+      folder("Album", [handle("two.m4a"), handle("art.png")]),
+    ]);
     const songs = await listSongs(root as unknown as Parameters<typeof listSongs>[0]);
-    expect(songs.map((s) => [s.path, s.hasLyrics])).toEqual([["Album/two.m4a", false], ["one.mp3", true]]);
+    expect(songs.map((s) => [s.path, s.hasLyrics])).toEqual([
+      ["Album/two.m4a", false],
+      ["one.mp3", true],
+    ]);
     await songs[0].save!("lrc", "hi");
     expect(written).toEqual(["Album/two.lrc: hi"]);
   });

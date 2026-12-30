@@ -1,6 +1,6 @@
 import type { SyncMode } from "@/lib/lyrics";
 import { applyTheme, followSystemTheme, type Theme } from "@/lib/theme";
-import { Model } from "./Model";
+import { Model } from "@/models/Model";
 
 export type WordSyncMethod = "slide" | "hold";
 

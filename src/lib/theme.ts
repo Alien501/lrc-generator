@@ -2,7 +2,7 @@ export type Theme = "system" | "light" | "dark";
 
 const prefersDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
 
-export const isDark = (theme: Theme) => theme === "dark" || (theme === "system" && prefersDark());
+const isDark = (theme: Theme) => theme === "dark" || (theme === "system" && prefersDark());
 
 /** Puts the `dark` class on <html> (the CSS variables follow it) and keeps "system" in step with the device. */
 export function applyTheme(theme: Theme) {
