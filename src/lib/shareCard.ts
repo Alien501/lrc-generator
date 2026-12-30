@@ -1,5 +1,5 @@
-import type { Line } from "./lyrics";
-import type { LyricsCredit } from "./providers";
+import type { Line } from "@/lib/lyrics";
+import type { LyricsCredit } from "@/lib/providers";
 
 export interface CardStyle {
   background: "blurredArt" | "solid";
@@ -9,7 +9,7 @@ export interface CardStyle {
 }
 
 /** Always on every card: a small, fixed mark so shared cards lead back to the site. */
-export const CARD_WATERMARK = "LRC Generator · lrc-gen.alien501.in";
+const CARD_WATERMARK = "LRC Generator · lrc-gen.alien501.in";
 
 export interface CardContent {
   lines: Line[];
@@ -57,7 +57,7 @@ function drawBackground(ctx: CanvasRenderingContext2D, cover: HTMLImageElement |
     ctx.fillRect(0, 0, width, height);
     return;
   }
-  const scale = (Math.max(width / cover.width, height / cover.height)) * 1.3;
+  const scale = Math.max(width / cover.width, height / cover.height) * 1.3;
   const w = cover.width * scale;
   const h = cover.height * scale;
   ctx.filter = "blur(108px)";
@@ -71,7 +71,12 @@ function drawBackground(ctx: CanvasRenderingContext2D, cover: HTMLImageElement |
 }
 
 /** Returns the header's bottom edge. */
-function drawHeader(ctx: CanvasRenderingContext2D, content: CardContent, style: CardStyle, cover: HTMLImageElement | null) {
+function drawHeader(
+  ctx: CanvasRenderingContext2D,
+  content: CardContent,
+  style: CardStyle,
+  cover: HTMLImageElement | null,
+) {
   const size = 156;
   let x = PAD;
   if (cover) {
@@ -80,7 +85,13 @@ function drawHeader(ctx: CanvasRenderingContext2D, content: CardContent, style: 
     ctx.roundRect(x, PAD, size, size, 24);
     ctx.clip();
     const scale = Math.max(size / cover.width, size / cover.height);
-    ctx.drawImage(cover, x + (size - cover.width * scale) / 2, PAD + (size - cover.height * scale) / 2, cover.width * scale, cover.height * scale);
+    ctx.drawImage(
+      cover,
+      x + (size - cover.width * scale) / 2,
+      PAD + (size - cover.height * scale) / 2,
+      cover.width * scale,
+      cover.height * scale,
+    );
     ctx.restore();
     x += size + 36;
   }
@@ -114,7 +125,9 @@ function drawLines(ctx: CanvasRenderingContext2D, lines: Line[], top: number, bo
       ctx.font = `${italic ? "italic " : ""}800 ${size}px ${FONT}`;
       return wrap(ctx, line.text, maxWidth).map((text) => ({ text, size, italic, dim: italic }));
     });
-    total = layout.reduce((sum, rows) => sum + rows.reduce((h, r) => h + r.size * 1.2, 0), 0) + (layout.length - 1) * 30 * scale;
+    total =
+      layout.reduce((sum, rows) => sum + rows.reduce((h, r) => h + r.size * 1.2, 0), 0) +
+      (layout.length - 1) * 30 * scale;
     if (total <= bottom - top) break;
     scale -= 0.05;
   }

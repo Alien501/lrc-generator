@@ -6,119 +6,74 @@
 
 @custom-variant dark (&:is(.dark *));
 
-* {
-   -webkit-user-select: none;
-  user-select: none;
+/* Arial resized to Geist's metrics, so text does not move when Geist arrives. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  size-adjust: 104.69%;
+  ascent-override: 95.99%;
+  descent-override: 28.18%;
+  line-gap-override: 0%;
 }
 
 :root {
-  --radius: 0.625rem;
-  --page: oklch(0.967 0.001 286.375);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.875rem;
+  --page: #ffffff;
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #111111;
+  --primary-foreground: #fafafa;
+  --secondary: #ececf0;
+  --secondary-foreground: #111111;
+  --muted: #ececf0;
+  --muted-foreground: #66666e;
+  --accent: #e1e1e6;
+  --accent-foreground: #111111;
+  --destructive: #dc2626;
+  --success: #15803d;
+  --warning: #b45309;
+  --faded: #b4b4bb;
+  --raised: #ffffff;
+  --border: #e4e4e8;
+  --input: #e4e4e8;
+  --ring: #a1a1aa;
 }
 
 .dark {
-  --page: oklch(0.145 0 0);
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --page: #0b0b0c;
+  --background: #0b0b0c;
+  --foreground: #f5f5f5;
+  --card: #161618;
+  --card-foreground: #f5f5f5;
+  --popover: #161618;
+  --popover-foreground: #f5f5f5;
+  --primary: #f2f2f2;
+  --primary-foreground: #111111;
+  --secondary: #262629;
+  --secondary-foreground: #f5f5f5;
+  --muted: #262629;
+  --muted-foreground: #a1a1aa;
+  --accent: #36363b;
+  --accent-foreground: #f5f5f5;
+  --destructive: #f87171;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --faded: #5c5c63;
+  --raised: #36363b;
+  --border: #323237;
+  --input: #323237;
+  --ring: #71717a;
 }
 
 @theme {
-
-  --animate-fade-in-up: fade-in-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  --animate-from-bottom-to-bottom: fromBottomBottomToBottom .2s ease-in forwards;
-  --animate-from-top-to-top: fade-to-top .4s ease-out backwards;
-
-  @keyframes fade-in-up {
-    0% {
-      scale: .5;
-      transform: translate3d(0, 40px, 0);
-    }
-    100% {
-      scale: 1;
-      transform: translate3d(0, 0, 0);
-    }
-  }
-
-  @keyframes fade-to-top {
-    0% {
-      scale: 1.5;
-      transform: translate3d(0, 40px, 0);
-    }
-    100% {
-      scale: 1;
-      transform: translate3d(0, 0, 0);
-    }
-  }
-
-  @keyframes fromBottomBottomToBottom {
-    0% {
-      scale: 0.5;
-      transform: translate3d(0, 40px, 0);
-    } 100% {
-      scale: 1;
-      transform: translate3d(0, 0px, 0);
-    }
-  }
+  /* Motion: ease-out for things arriving or leaving, ease-in-out for things moving on screen, drawer for sheets. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 button:hover {
@@ -131,21 +86,8 @@ button:disabled:hover {
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
-  --font-mono: 'Geist Mono Variable', monospace;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-sans: "Geist Variable", "Geist Fallback", sans-serif;
+  --font-mono: "Geist Mono Variable", monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -165,6 +107,12 @@ button:disabled:hover {
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --color-page: var(--page);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-faded: var(--faded);
+  --color-raised: var(--raised);
+  --color-coffee: #ffdd00;
+  --radius-xs: 6px;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -183,5 +131,81 @@ button:disabled:hover {
   }
   html {
     @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+/* Pages cross-fade; the new one rises a little. The old one leaves faster than the new one arrives. */
+::view-transition-old(root) {
+  animation: 150ms var(--ease-out) both page-out;
+}
+::view-transition-new(root) {
+  animation: 250ms var(--ease-out) both page-in;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion keeps the fades and drops the movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+  }
+  :active,
+  [data-starting-style],
+  [data-ending-style] {
+    scale: none !important;
+  }
+  ::view-transition-new(root) {
+    animation-name: page-fade;
+  }
+}
+
+/* Increase contrast: deeper fills and borders, darker secondary text. */
+@media (prefers-contrast: more) {
+  :root {
+    --secondary: #e2e2e7;
+    --muted: #e2e2e7;
+    --border: #a1a1aa;
+    --muted-foreground: #3f3f46;
+  }
+  .dark {
+    --secondary: #2f2f33;
+    --muted: #2f2f33;
+    --border: #71717a;
+    --muted-foreground: #d4d4d8;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  * {
+    backdrop-filter: none !important;
   }
 }

@@ -70,7 +70,12 @@ export const FAQ = [
   {
     question: "How do I make word-by-word synced lyrics?",
     answer:
-      "Open your song, add the lyrics, and choose Word-By-Word. Either slide through each line as it is sung, or hold a button (or the Space key) for each word. Save as enhanced LRC or TTML.",
+      "Open your song, add the lyrics, and choose Word by word. Either slide through each line as it is sung, or hold a button (or the Space key) for each word. Save as enhanced LRC or TTML.",
+  },
+  {
+    question: "Can I edit an existing LRC file?",
+    answer:
+      "Yes. Choose your song, then open its .lrc or .ttml file, or paste it in. The timing is kept: nudge any line by 50 ms, shift every line earlier or later from the preview, fix single words, or sync it again from the start.",
   },
   {
     question: "Can I download lyrics for my whole music library?",

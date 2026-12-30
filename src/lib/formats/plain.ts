@@ -1,4 +1,4 @@
-import { BLANK_LINE, DEFAULT_SINGERS, untimedLine, type Line, type Singer, type SyncMode } from "../lyrics";
+import { BLANK_LINE, DEFAULT_SINGERS, untimedLine, type Line, type Singer, type SyncMode } from "@/lib/lyrics";
 
 export interface ParsedLyrics {
   lines: Line[];

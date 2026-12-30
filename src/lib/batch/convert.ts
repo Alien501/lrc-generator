@@ -3,14 +3,22 @@ import { parseLyrics } from "@/lib/formats/parse";
 import { firstWordTime } from "@/lib/lyrics";
 import type { FetchedLyrics } from "@/lib/providers";
 import { formatClock } from "@/lib/time";
-import type { SongFacts } from "./match";
+import type { SongFacts } from "@/lib/batch/match";
 
 export type BatchFormat = "line" | "word" | "ttml";
 
 export const BATCH_FORMATS: { id: BatchFormat; label: string; about: string }[] = [
   { id: "line", label: "LRC", about: "Line by line. Works in every player that shows lyrics." },
-  { id: "word", label: "LRC, word by word", about: "Words light up one by one where the lyrics have it. Some players show the word times as text." },
-  { id: "ttml", label: "TTML", about: "Apple Music style. Keeps singers, background vocals and syllables, for players that read it." },
+  {
+    id: "word",
+    label: "LRC, word by word",
+    about: "Words light up one by one where the lyrics have it. Some players show the word times as text.",
+  },
+  {
+    id: "ttml",
+    label: "TTML",
+    about: "Apple Music style. Keeps singers, background vocals and syllables, for players that read it.",
+  },
 ];
 
 /** Downloaded lyrics in the chosen format, credited to where they came from. Null when they are not timed. */

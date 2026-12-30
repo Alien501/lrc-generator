@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Lyrics } from "./Lyrics";
+import { Lyrics } from "@/models/Lyrics";
 
 const wordMode = (text: string) => {
   const lyrics = new Lyrics();
@@ -66,7 +66,12 @@ describe("blank lines", () => {
 describe("undo and redo", () => {
   it("one slide is one step, and redo brings it back", () => {
     const lyrics = wordMode("hi you");
-    for (const [pos, time] of [[1, 1], [2.5, 1.3], [4, 1.6]]) lyrics.track(pos, time);
+    for (const [pos, time] of [
+      [1, 1],
+      [2.5, 1.3],
+      [4, 1.6],
+    ])
+      lyrics.track(pos, time);
     lyrics.finishTrack();
     lyrics.undo();
     expect(current(lyrics).words.every((w) => w.time == null)).toBe(true);

@@ -1,4 +1,11 @@
-const ENTITIES: Record<string, string> = { "&quot;": '"', "&amp;": "&", "&#39;": "'", "&apos;": "'", "&lt;": "<", "&gt;": ">" };
+const ENTITIES: Record<string, string> = {
+  "&quot;": '"',
+  "&amp;": "&",
+  "&#39;": "'",
+  "&apos;": "'",
+  "&lt;": "<",
+  "&gt;": ">",
+};
 
 /** Some providers send titles with HTML entities still in them. */
 export const decodeEntities = (text = "") => text.replace(/&(quot|amp|#39|apos|lt|gt);/g, (e) => ENTITIES[e]);

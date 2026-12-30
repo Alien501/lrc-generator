@@ -1,22 +1,21 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
-import './App.css'
-import Modal from './components/modal/modal'
-import { Analytics } from "@vercel/analytics/react"
-import { MainPage } from './pages/Main'
-import { Toaster } from './components/ui/sonner'
-import LineByLineV2 from './components/LineByLine/LineByLineV2'
-import WordByWordSyncV2 from './components/WordByWord/WordByWordSyncV2'
-import { BatchPage } from './pages/Batch'
-import NotFound from './components/NotFound/NotFound'
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { Modal } from "@/components/Modal";
+import { Analytics } from "@vercel/analytics/react";
+import { HomePage } from "@/pages/Home";
+import { Toaster } from "@/components/ui/sonner";
+import { LineSyncPage } from "@/pages/LineSync";
+import { WordSyncPage } from "@/pages/WordSync";
+import { BatchPage } from "@/pages/Batch";
+import { NotFoundPage } from "@/pages/NotFound";
 
 const router = createBrowserRouter([
-  { path: '/', element: <MainPage /> },
-  { path: '/menu', element: <MainPage /> },
-  { path: '/line', element: <LineByLineV2 /> },
-  { path: '/word', element: <WordByWordSyncV2 /> },
-  { path: '/batch', element: <BatchPage /> },
-  { path: '/*', element: <NotFound /> },
-])
+  { path: "/", element: <HomePage /> },
+  { path: "/menu", element: <HomePage /> },
+  { path: "/line", element: <LineSyncPage /> },
+  { path: "/word", element: <WordSyncPage /> },
+  { path: "/batch", element: <BatchPage /> },
+  { path: "/*", element: <NotFoundPage /> },
+]);
 
 function App() {
   return (
@@ -26,7 +25,7 @@ function App() {
       <Toaster />
       <Analytics />
     </>
-  )
+  );
 }
 
-export default App
+export default App;

@@ -1,22 +1,22 @@
 import type { ReactNode } from "react";
-import { Model } from "./Model";
+import { Model } from "@/models/Model";
 
 interface UIState {
-    modal: { title: string; content: ReactNode } | null;
+  modal: { title: string; content: ReactNode } | null;
 }
 
 const initialState: UIState = {
-    modal: null,
+  modal: null,
 };
 
 export class UI extends Model<UIState> {
-    constructor() {
-        super(initialState);
-    }
+  constructor() {
+    super(initialState);
+  }
 
-    openModal = (title: string, content: ReactNode) => this.setState({ modal: { title, content } });
+  openModal = (title: string, content: ReactNode) => this.setState({ modal: { title, content } });
 
-    closeModal = () => this.setState({ modal: null });
+  closeModal = () => this.setState({ modal: null });
 
-    reset = () => this.setState(initialState);
+  reset = () => this.setState(initialState);
 }

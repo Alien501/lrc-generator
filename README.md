@@ -11,6 +11,7 @@ Sync lyrics to any song in your browser, line by line, word by word or by syllab
 ## Features
 
 - **Sync** by tapping each line, or by holding a key or sliding through each word. Undo and redo everything.
+- **Fix existing lyrics**: open an `.lrc` or `.ttml` file (or paste one) to nudge lines, shift everything earlier or later, fix single words, or sync it again from scratch.
 - **Edit words**: hear one, fix when it starts and ends, split it into syllables.
 - **Fetch lyrics** from [LRC.RED](https://lrc.red), [Unison](https://unison.betterlyrics.org) and [LRCLIB](https://lrclib.net) in one search.
 - **Batch download** lyrics for a whole folder. Sure matches are saved by themselves; you review the rest.
@@ -42,7 +43,8 @@ npm run dev
 | Command | Does |
 | --- | --- |
 | `npm test` | Runs the tests |
-| `npm run lint` | Checks the code style |
+| `npm run lint` | Checks the code for mistakes |
+| `npm run format` | Formats the code with Prettier |
 | `npm run build` | Type-checks and builds into `dist/` |
 
 [src/README.md](src/README.md) explains how the code is organised.

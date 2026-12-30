@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SINGERS, groupsOf, untimedLine, type Line } from "../lyrics";
-import { formatTtmlTime, parseTtmlTime } from "../time";
-import { buildLrc } from "./lrc";
-import { parseLyrics } from "./parse";
-import { buildSrt } from "./srt";
-import { buildTtml } from "./ttml";
+import { DEFAULT_SINGERS, groupsOf, untimedLine, type Line } from "@/lib/lyrics";
+import { formatTtmlTime, parseTtmlTime } from "@/lib/time";
+import { buildLrc } from "@/lib/formats/lrc";
+import { parseLyrics } from "@/lib/formats/parse";
+import { buildSrt } from "@/lib/formats/srt";
+import { buildTtml } from "@/lib/formats/ttml";
 
 const LRC_RED_SAMPLE = `
 <tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata">
@@ -91,7 +91,9 @@ describe("LRC", () => {
     const line = parseLyrics("[00:01.00]<00:01.00>fan<00:01.20>ta<00:01.40>sy <00:02.00>yes").lines[0];
     expect(line.text).toBe("fantasy yes");
     expect(line.words.map((w) => !!w.joinsNext)).toEqual([true, true, false, false]);
-    expect(buildLrc([line], "word", meta)).toContain("[00:01.000]<00:01.000>fan<00:01.200>ta<00:01.400>sy <00:02.000>yes");
+    expect(buildLrc([line], "word", meta)).toContain(
+      "[00:01.000]<00:01.000>fan<00:01.200>ta<00:01.400>sy <00:02.000>yes",
+    );
   });
 
   it("falls back to plain text without timestamps", () => {
@@ -127,7 +129,9 @@ describe("SRT", () => {
   });
 
   it("reads background rows as background vocals", () => {
-    const { lines } = parseLyrics("[00:01.00]v2: <00:01.00>Stay<00:02.00>\n[bg: <00:01.50>ooh <00:01.80>ooh<00:02.10>]");
+    const { lines } = parseLyrics(
+      "[00:01.00]v2: <00:01.00>Stay<00:02.00>\n[bg: <00:01.50>ooh <00:01.80>ooh<00:02.10>]",
+    );
     expect(lines[1]).toMatchObject({ text: "ooh ooh", singer: "v2", time: 1.5 });
     expect(lines[1].words.every((w) => w.background)).toBe(true);
   });

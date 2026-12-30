@@ -1,4 +1,4 @@
-import { firstWordTime, type Line, type SyncMode } from "../lyrics";
+import { firstWordTime, type Line, type SyncMode } from "@/lib/lyrics";
 
 const MAX_CUE = 8;
 
@@ -15,13 +15,13 @@ const srtTime = (seconds: number) => {
  * (in word mode, until its last word ends), and never longer than 8 seconds.
  */
 export function buildSrt(lines: Line[], mode: SyncMode) {
-  const startOf = (line: Line) => (mode === "word" ? firstWordTime(line) ?? line.time : line.time);
+  const startOf = (line: Line) => (mode === "word" ? (firstWordTime(line) ?? line.time) : line.time);
   const timed = lines
     .filter((line) => startOf(line) != null)
     .map((line) => ({
       text: line.text,
       start: startOf(line)!,
-      end: mode === "word" ? line.words[line.words.length - 1]?.end ?? null : null,
+      end: mode === "word" ? (line.words[line.words.length - 1]?.end ?? null) : null,
     }))
     .sort((a, b) => a.start - b.start);
 

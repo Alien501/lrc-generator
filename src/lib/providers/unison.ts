@@ -1,5 +1,5 @@
-import { decodeEntities, getJson } from "./remote";
-import type { LyricsProvider, ResultTiming } from "./types";
+import { decodeEntities, getJson } from "@/lib/providers/remote";
+import type { LyricsProvider, ResultTiming } from "@/lib/providers/types";
 
 const HOST = "https://unison.betterlyrics.org";
 
@@ -43,11 +43,18 @@ export function unison(): LyricsProvider {
       }));
     },
     async fetch(result) {
-      const body = await getJson<{ data?: { lyrics?: string; format?: string } }>(`${HOST}/lyrics/${result.id}`, "Unison");
+      const body = await getJson<{ data?: { lyrics?: string; format?: string } }>(
+        `${HOST}/lyrics/${result.id}`,
+        "Unison",
+      );
       const content = body?.data?.lyrics;
       if (!content?.trim()) throw new Error("Unison has no lyrics for this.");
       const format = body?.data?.format;
-      return { content, extension: format === "ttml" ? "ttml" : format === "lrc" ? "lrc" : "txt", credit: result.credit };
+      return {
+        content,
+        extension: format === "ttml" ? "ttml" : format === "lrc" ? "lrc" : "txt",
+        credit: result.credit,
+      };
     },
   };
 }

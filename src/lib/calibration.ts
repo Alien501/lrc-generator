@@ -27,7 +27,8 @@ export function clickTrackWav(t: ClickTrack, sampleRate = 44100): Uint8Array {
 
   const data = new Uint8Array(samples.buffer);
   const header = new DataView(new ArrayBuffer(44));
-  const text = (offset: number, value: string) => [...value].forEach((c, i) => header.setUint8(offset + i, c.charCodeAt(0)));
+  const text = (offset: number, value: string) =>
+    [...value].forEach((c, i) => header.setUint8(offset + i, c.charCodeAt(0)));
   text(0, "RIFF");
   header.setUint32(4, 36 + data.length, true);
   text(8, "WAVE");

@@ -1,6 +1,6 @@
 import { CLICK_TRACK, clickTrackWav, measureTaps, trackDuration, type CalibrationResult } from "@/lib/calibration";
 import { Howl } from "howler";
-import { Model } from "./Model";
+import { Model } from "@/models/Model";
 
 interface CalibrationState {
   phase: "ready" | "tapping" | "done";

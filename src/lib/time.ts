@@ -1,9 +1,9 @@
 const pad = (n: number, len = 2) => n.toString().padStart(len, "0");
 
-// 1:05
+/** `1:05` */
 export const formatClock = (time: number) => `${Math.floor(time / 60)}:${pad(Math.floor(time % 60))}`;
 
-// LRC timestamp, kept identical to the previous output format.
+/** `01:05.043`, the LRC timestamp. */
 export const formatLrcTime = (time: number) => {
   const totalMs = Math.round(time * 1000);
   const min = Math.floor(totalMs / 60_000);
