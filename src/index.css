@@ -5,6 +5,14 @@
 @import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
+/* Typing lyrics on a touch screen: the keyboard is up, so only the player and the lyrics box stay. */
+@custom-variant typing {
+  @media (pointer: coarse) {
+    .group\/page:has(textarea:focus) & {
+      @slot;
+    }
+  }
+}
 
 /* Arial resized to Geist's metrics, so text does not move when Geist arrives. */
 @font-face {
@@ -166,6 +174,24 @@ button:disabled:hover {
   }
 }
 
+/* A bar of unknown length: a short piece sliding across, as on Android. Constant motion, so linear. */
+.indeterminate {
+  animation: indeterminate 1.2s linear infinite;
+}
+@keyframes indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@keyframes indeterminate-fade {
+  50% {
+    opacity: 0.4;
+  }
+}
+
 /* Reduced motion keeps the fades and drops the movement. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -182,6 +208,10 @@ button:disabled:hover {
   [data-starting-style],
   [data-ending-style] {
     scale: none !important;
+  }
+  .indeterminate {
+    width: 100%;
+    animation: indeterminate-fade 1.6s ease-in-out infinite;
   }
   ::view-transition-new(root) {
     animation-name: page-fade;

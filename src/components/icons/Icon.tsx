@@ -9,6 +9,7 @@ const svgs = import.meta.glob<string>("../../assets/icons/*.svg", { query: "?raw
 export type IconName =
   | "alert"
   | "arrow-back"
+  | "auto-sync"
   | "check"
   | "chevron-down"
   | "chevron-left"
@@ -48,6 +49,7 @@ export type IconName =
   | "telegram"
   | "timer"
   | "undo"
+  | "video"
   | "warning";
 
 // Where the tint is only a disc behind the glyph it is left out: in a button it reads as a second button.

@@ -1,17 +1,21 @@
 import { useRef } from "react";
-import { lyrics } from "@/models";
+import { useNavigate } from "react-router-dom";
+import { lyrics, song } from "@/models";
 import { Icon } from "@/components/icons/Icon";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { copyToClipboard, readFromClipboard } from "@/lib/utils";
+import { cn, copyToClipboard, readFromClipboard } from "@/lib/utils";
 import { CreditLine } from "@/features/lyrics/CreditLine";
 import { FetchLyricsDialog } from "@/features/fetch/FetchLyricsDialog";
+import { AutoSyncDialog } from "@/features/autoSync/AutoSyncDialog";
 
 export function LyricInput() {
   const lyricsText = lyrics.use((s) => s.text);
   const uploadedFile = lyrics.use((l) => l.uploadedFile);
   const credit = lyrics.use((l) => l.credit);
   const file = useRef<HTMLInputElement>(null);
+  const hasSong = song.use((s) => s.file != null);
+  const navigate = useNavigate();
 
   const applyPastedContent = (content: string) => {
     if (uploadedFile) lyrics.unload();
@@ -85,14 +89,33 @@ export function LyricInput() {
           />
         </div>
       </div>
-      <Textarea
-        dir="auto"
-        onPaste={handlePaste}
-        onChange={(e) => lyrics.setText(e.target.value)}
-        value={lyricsText}
-        className="min-h-32 flex-1 overflow-y-auto [field-sizing:fixed]"
-        placeholder="Paste or type the lyrics, one line each"
-      />
+      <div className="relative flex min-h-32 flex-1 flex-col">
+        <Textarea
+          dir="auto"
+          onPaste={handlePaste}
+          onChange={(e) => lyrics.setText(e.target.value)}
+          value={lyricsText}
+          className="min-h-32 flex-1 overflow-y-auto [field-sizing:fixed]"
+          placeholder="Paste or type the lyrics, one line each"
+        />
+        {/* New songs often have no lyrics anywhere yet: auto-sync can write a first draft. The dialog stays when
+            the button goes, so it can show what it wrote. */}
+        <AutoSyncDialog
+          onWrote={() => navigate("/line", { viewTransition: true })}
+          trigger={
+            <Button
+              variant="raised"
+              className={cn(
+                "absolute inset-x-3 bottom-3 h-11 rounded-full",
+                !(empty && hasSong) && "hidden",
+                "typing:hidden",
+              )}
+            >
+              <Icon name="auto-sync" className="size-4" /> Write them from the song
+            </Button>
+          }
+        />
+      </div>
       {credit && <CreditLine credit={credit} className="px-1" />}
     </section>
   );

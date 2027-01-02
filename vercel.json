@@ -16,6 +16,10 @@
     {
       "source": "/word",
       "destination": "/index.html"
+    },
+    {
+      "source": "/sing",
+      "destination": "/index.html"
     }
   ]
 }

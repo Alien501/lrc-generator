@@ -80,6 +80,8 @@ export class Song extends Model<SongState> {
       title: tags.title || this.baseName,
       artist: tags.artist ?? "",
       coverUrl: tags.cover ? URL.createObjectURL(tags.cover) : null,
+      // The player only reports the length once the browser has buffered the song, which some wait to do until play.
+      duration: this.state.duration || tags.duration || 0,
     });
   }
 

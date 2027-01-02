@@ -1,0 +1,4 @@
+# Pinned so a Rust update can't change the build under us.
+[toolchain]
+channel = "1.100.1"
+targets = ["wasm32-unknown-unknown"]

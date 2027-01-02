@@ -93,9 +93,24 @@ export const FAQ = [
       "Yes. Export as TTML to keep singers, background vocals and syllable timing. TTML files can also be loaded back in to edit.",
   },
   {
+    question: "Can I see lyrics for songs playing in Spotify?",
+    answer:
+      "Yes, with the free Android app. It shows synced lyrics for whatever Spotify, YouTube Music or any other player is playing, in time with the song, on your lock screen and in a home-screen widget. Browsers cannot see other apps, so this is Android only.",
+  },
+  {
+    question: "Can it sync lyrics automatically?",
+    answer:
+      "Yes. Auto-sync listens to the song in your browser and times every line, as a first draft you check and fix. For a song with no lyrics anywhere, it writes them from what it hears, already timed. It works best on English songs with clear vocals.",
+  },
+  {
+    question: "Can I make a lyric video?",
+    answer:
+      "Yes. From the lyrics preview, make an MP4 of the song with its synced lyrics over its cover, vertical for Reels, Shorts and Status or landscape for YouTube, 15 to 60 seconds or the whole song. It's made in your browser, in Chrome or Edge, and in the Android app.",
+  },
+  {
     question: "Are my songs uploaded anywhere?",
     answer:
-      "No. Your songs are played and read in your browser and never leave your device. Only lyric searches go to the lyrics providers.",
+      "No. Your songs are played, read and listened to by auto-sync in your browser, and never leave your device. Only lyric searches go to the lyrics providers, and auto-sync downloads its speech model once.",
   },
   {
     question: "Is there an Android app?",

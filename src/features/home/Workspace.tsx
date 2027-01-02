@@ -15,17 +15,17 @@ export function Workspace() {
   const change = useRef<HTMLInputElement>(null!);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-y-5 pt-2 animate-in fade-in slide-in-from-bottom-2 duration-300 ease-out">
-      <div className="flex items-center gap-x-4">
-        <div className="flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary">
+    <div className="flex min-h-0 flex-1 flex-col gap-y-5 pt-2 typing:pt-3 typing:pb-3 animate-in fade-in slide-in-from-bottom-2 duration-300 ease-out">
+      <div className="flex items-center gap-x-3 typing:hidden">
+        <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary">
           {cover ? (
             <img src={cover} alt="" className="size-full object-cover" />
           ) : (
-            <Icon name="music-note" className="size-7 text-muted-foreground" />
+            <Icon name="music-note" className="size-5 text-muted-foreground" />
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <h1 className="line-clamp-2 text-xl leading-tight font-semibold tracking-tight">{title}</h1>
+          <h1 className="truncate text-[17px] leading-tight font-semibold tracking-tight">{title}</h1>
           {artist && <p className="truncate text-sm text-muted-foreground">{artist}</p>}
         </div>
         <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => change.current?.click()}>
@@ -44,6 +44,7 @@ function StartSync() {
   const navigate = useNavigate();
   const hasLyrics = lyrics.use((l) => l.text.trim().length > 0);
   const detected = lyrics.use((l) => (l.uploadedFile ? l.mode : null));
+  const synced = lyrics.use((l) => l.lines.some((line) => line.time != null || line.words.some((w) => w.time != null)));
   const [chosen, setChosen] = useState<SyncMode | null>(null);
   const mode = chosen ?? detected ?? "line";
   const label = (value: SyncMode, text: string) => (
@@ -54,7 +55,7 @@ function StartSync() {
   );
 
   return (
-    <div className="space-y-3 pb-5">
+    <div className="space-y-3 pb-5 typing:hidden">
       <Segmented
         label="How to sync"
         className="w-full"
@@ -65,14 +66,21 @@ function StartSync() {
           { value: "word", label: label("word", "Word by word") },
         ]}
       />
-      <Button
-        size="lg"
-        className="w-full"
-        disabled={!hasLyrics}
-        onClick={() => navigate(mode === "line" ? "/line" : "/word", { viewTransition: true })}
-      >
-        Start syncing
-      </Button>
+      <div className="flex gap-x-2">
+        {synced && (
+          <Button size="lg" variant="secondary" onClick={() => navigate("/sing", { viewTransition: true })}>
+            <Icon name="mic" className="size-4" /> Sing along
+          </Button>
+        )}
+        <Button
+          size="lg"
+          className="flex-1"
+          disabled={!hasLyrics}
+          onClick={() => navigate(mode === "line" ? "/line" : "/word", { viewTransition: true })}
+        >
+          Start syncing
+        </Button>
+      </div>
     </div>
   );
 }

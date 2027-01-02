@@ -4,9 +4,9 @@ Sync lyrics to any song in your browser, line by line, word by word or by syllab
 
 **[Open the app](https://lrc-gen.alien501.in)** · [Android app](https://github.com/Alien501/lrc-generator-app) · [Changelog](CHANGELOG.md)
 
-| Lyrics | Line by line | Word by word | Batch download |
-| --- | --- | --- | --- |
-| ![Song and lyrics chosen](screenshot/home.webp) | ![Line-by-line sync](screenshot/line.webp) | ![Word-by-word sync with the word editor open](screenshot/word.webp) | ![Choosing songs for a batch download](screenshot/batch.webp) |
+| Lyrics | Line by line | Word by word | Batch download | Sing along |
+| --- | --- | --- | --- | --- |
+| ![Song and lyrics chosen](screenshot/home.webp) | ![Line-by-line sync](screenshot/line.webp) | ![Word-by-word sync with the word editor open](screenshot/word.webp) | ![Choosing songs for a batch download](screenshot/batch.webp) | ![Singing along, lyrics over the cover](screenshot/sing.webp) |
 
 ## Features
 
@@ -17,7 +17,10 @@ Sync lyrics to any song in your browser, line by line, word by word or by syllab
 - **Batch download** lyrics for a whole folder. Sure matches are saved by themselves; you review the rest.
 - **Singers and background vocals** for duets.
 - **Tap timing** measures your reaction time and corrects every stamp.
-- **Karaoke preview** and lyrics cards to share.
+- **Sing along** full screen, over the song's cover, and lyrics cards to share.
+- **Lyric videos**: the song, its cover and the lyrics as they're sung, as an MP4 to post: vertical or landscape, a sing-along list or one big line, 15 to 60 seconds or the full song. Made in the browser (Chrome and Edge).
+- **Auto-sync** times every line by listening to the song, and for a song with no lyrics anywhere, writes a first draft, already timed. It runs in your browser; each language is a one-time download of about 35 MB. Best on English songs.
+- **In the [Android app](https://github.com/Alien501/lrc-generator-app/releases/latest)**: lyrics for whatever Spotify or any player is playing, on the lock screen and in a home-screen widget.
 
 ## Formats
 
@@ -48,6 +51,8 @@ npm run dev
 | `npm run build` | Type-checks and builds into `dist/` |
 
 [src/README.md](src/README.md) explains how the code is organised.
+
+Auto-sync's speech recognition is [TinyASR](https://github.com/dkaraush/tinyasr) (Apache 2.0), built for the browser into `public/speech.wasm`. That file is committed, so you only need Rust ([rustup](https://rustup.rs)) to run `native/speech/build.sh` after changing `native/speech`. The speech models download from Hugging Face when someone first uses a language.
 
 ## Contributing
 

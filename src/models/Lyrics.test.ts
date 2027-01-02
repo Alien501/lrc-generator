@@ -184,3 +184,47 @@ describe("singers", () => {
     expect(singers.find((s) => s.id === "v2")?.name).toBe("Brian");
   });
 });
+
+describe("auto-sync", () => {
+  it("fills in line times as one step undo takes back", () => {
+    const lyrics = new Lyrics();
+    lyrics.setText("one\n\ntwo");
+    lyrics.useLineTimes([1.5, null, 4]);
+
+    expect(lyrics.getState().lines.map((l) => l.time)).toEqual([1.5, null, 4, null]);
+    lyrics.undo();
+    expect(lyrics.getState().lines.every((l) => l.time == null)).toBe(true);
+  });
+
+  it("writes lyrics into an empty song, and undo takes them away", () => {
+    const lyrics = new Lyrics();
+    lyrics.useDraft([{ text: "la la", time: 2, words: [] }]);
+
+    expect(lyrics.getState().text).toBe("la la");
+    lyrics.undo();
+    expect(lyrics.getState().text).toBe("");
+  });
+});
+
+describe("word-by-word auto-sync", () => {
+  it("times every word, starts each line with its first, as one undo step", () => {
+    const lyrics = wordMode("hello there\nagain");
+    lyrics.useWordTimes([
+      [
+        [1, 1.4],
+        [1.4, 2],
+      ],
+      null,
+    ]);
+
+    const [first, second] = lyrics.getState().lines;
+    expect(first.words.map((w) => [w.time, w.end])).toEqual([
+      [1, 1.4],
+      [1.4, 2],
+    ]);
+    expect(first.time).toBe(1);
+    expect(second.words[0].time).toBeNull();
+    lyrics.undo();
+    expect(lyrics.getState().lines[0].words[0].time).toBeNull();
+  });
+});

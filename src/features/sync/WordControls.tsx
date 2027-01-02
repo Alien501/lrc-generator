@@ -1,5 +1,8 @@
 import { cn } from "cn";
+import { Icon } from "@/components/icons/Icon";
+import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { AutoSyncDialog } from "@/features/autoSync/AutoSyncDialog";
 import { PreviewDrawer } from "@/features/preview/PreviewDrawer";
 import { lineLength, lyrics, settings, stampTime, wordSpans } from "@/models";
 import { EditLineMenu } from "./EditLineMenu";
@@ -12,6 +15,13 @@ export function WordControls() {
     <div className="space-y-3">
       <div className="flex w-full items-center justify-between gap-x-1">
         <VoiceMenu />
+        <AutoSyncDialog
+          trigger={
+            <Button variant="ghost">
+              <Icon name="auto-sync" /> Auto-sync
+            </Button>
+          }
+        />
         <EditLineMenu />
         <PreviewDrawer />
       </div>

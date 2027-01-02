@@ -113,6 +113,27 @@ export const AboutDialog = ({ trigger }: { trigger: ReactNode }) => {
               </span>
             ))}
           </p>
+          <p className="text-xs text-muted-foreground">
+            Auto-sync listens with{" "}
+            <a
+              href="https://github.com/dkaraush/tinyasr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline underline-offset-2"
+            >
+              TinyASR
+            </a>{" "}
+            by Telegram (Apache 2.0), in your browser. Lyric videos are packed into MP4 with{" "}
+            <a
+              href="https://github.com/Vanilagy/mp4-muxer"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline underline-offset-2"
+            >
+              mp4-muxer
+            </a>{" "}
+            (MIT).
+          </p>
         </div>
 
         <Separator />

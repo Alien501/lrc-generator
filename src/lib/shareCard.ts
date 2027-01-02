@@ -8,8 +8,8 @@ export interface CardStyle {
   showDetails: boolean;
 }
 
-/** Always on every card: a small, fixed mark so shared cards lead back to the site. */
-const CARD_WATERMARK = "LRC Generator · lrc-gen.alien501.in";
+/** Always on every card and lyric video: a small, fixed mark so what people share leads back to the site. */
+export const CARD_WATERMARK = "LRC Generator · lrc-gen.alien501.in";
 
 export interface CardContent {
   lines: Line[];
@@ -48,7 +48,13 @@ export function drawLyricsCard(ctx: CanvasRenderingContext2D, content: CardConte
   ctx.restore();
 }
 
-function drawBackground(ctx: CanvasRenderingContext2D, cover: HTMLImageElement | null, width: number, height: number) {
+/** The song's cover, blurred and darkened to sit behind white lyrics; a dark gradient without one. */
+export function drawBackground(
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  cover: HTMLImageElement | null,
+  width: number,
+  height: number,
+) {
   if (!cover) {
     const gradient = ctx.createLinearGradient(0, 0, width, height);
     gradient.addColorStop(0, "#262626");

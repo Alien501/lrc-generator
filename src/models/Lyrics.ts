@@ -178,6 +178,38 @@ export class Lyrics extends Model<LyricsState> {
     this.setState({ activeLine: target });
   };
 
+  /** Times from auto-sync, one per line (null keeps a line's own), as one step undo takes back. Starts at the top. */
+  useLineTimes = (times: (number | null)[]) => {
+    this.remember();
+    const lines = this.state.lines.map((line, i) => (times[i] == null ? line : { ...line, time: times[i] }));
+    this.setState({ lines, activeLine: 0 });
+  };
+
+  /** Auto-sync's (start, end) for each word; a line starts with its first word. One undo step, from the top. */
+  useWordTimes = (times: ([number, number][] | null)[]) => {
+    this.remember();
+    const lines = this.state.lines.map((line, i) => {
+      const words = times[i];
+      if (!words || words.length === 0 || words.length !== line.words.length) return line;
+      return {
+        ...line,
+        time: words[0][0],
+        words: line.words.map((word, w) => ({ ...word, time: words[w][0], end: words[w][1] })),
+      };
+    });
+    const first = Math.max(
+      0,
+      lines.findIndex((line) => line.text !== ""),
+    );
+    this.setState({ lines, activeLine: first, tracker: trackerFor(lines[first]) });
+  };
+
+  /** Lyrics auto-sync wrote from the song, already timed; undo takes them away again. */
+  useDraft = (lines: Line[]) => {
+    this.remember();
+    this.setState({ text: textOfLines(lines), lines, mode: "line", activeLine: -1, tracker: 0 });
+  };
+
   // Un-stamps the current line and steps back.
   prev = () => {
     const { activeLine } = this.state;

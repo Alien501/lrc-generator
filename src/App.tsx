@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { LineSyncPage } from "@/pages/LineSync";
 import { WordSyncPage } from "@/pages/WordSync";
 import { BatchPage } from "@/pages/Batch";
+import { SingAlongPage } from "@/pages/SingAlong";
 import { NotFoundPage } from "@/pages/NotFound";
 
 const router = createBrowserRouter([
@@ -14,6 +15,7 @@ const router = createBrowserRouter([
   { path: "/line", element: <LineSyncPage /> },
   { path: "/word", element: <WordSyncPage /> },
   { path: "/batch", element: <BatchPage /> },
+  { path: "/sing", element: <SingAlongPage /> },
   { path: "/*", element: <NotFoundPage /> },
 ]);
 

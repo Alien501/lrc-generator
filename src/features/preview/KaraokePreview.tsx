@@ -5,28 +5,41 @@ import { lyrics, song } from "@/models";
 import { useEffect, useRef, useState } from "react";
 import { CreditLine } from "@/features/lyrics/CreditLine";
 import { ShareCardDialog } from "@/features/share/ShareCardDialog";
+import { VideoDialog } from "@/features/video/VideoDialog";
 import { Button } from "@/components/ui/button";
 
 const SHIFT_MS = 50;
 
-/** The lyrics played back the way a music player shows them, to check the sync by eye. */
-export function KaraokePreview() {
+/**
+ * The lyrics played back the way a music player shows them. In the drawer it checks the sync by eye, with tools to
+ * share or shift it; as a page it is for singing along, lyrics only.
+ */
+export function KaraokePreview({ variant = "drawer" }: { variant?: "drawer" | "page" }) {
   const lines = lyrics.use((l) => l.lines);
   const singers = lyrics.use((l) => l.singers);
   const credit = lyrics.use((l) => l.credit);
   const mode = lyrics.use((l) => l.mode);
   const playing = song.use((s) => lyrics.getIndexBasedOnDuration(s.position, mode === "word"));
   const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const list = useRef<HTMLDivElement>(null);
+  const reading = useReading();
 
   useEffect(() => {
-    refs.current[playing]?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [playing]);
+    if (!reading.active) follow(list.current, refs.current, playing);
+  }, [playing, reading.active]);
 
   const solos = singers.filter((s) => !s.isGroup).map((s) => s.id);
 
   return (
-    <div className="flex min-h-0 flex-col gap-y-3">
-      <div className="max-h-[50vh] min-h-48 space-y-3 overflow-y-auto px-1 py-4 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]">
+    <div className={`flex min-h-0 flex-col gap-y-3 ${variant === "page" ? "flex-1" : ""}`}>
+      <div
+        ref={list}
+        onWheel={reading.onTouch}
+        onTouchMove={reading.onTouch}
+        className={`relative space-y-3 overflow-y-auto px-1 py-4 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)] ${
+          variant === "page" ? "min-h-0 flex-1 space-y-5 py-[30vh]" : "max-h-[50vh] min-h-48"
+        }`}
+      >
         {lines.map((line, i) => {
           if (!line.text) return null;
           const previous = lines
@@ -46,25 +59,82 @@ export function KaraokePreview() {
                 showSinger={!!line.singer && line.singer !== previous}
                 alignEnd={solos.indexOf(line.singer ?? "") % 2 === 1}
                 state={i === playing ? "playing" : i < playing ? "past" : "upcoming"}
+                blur={reading.active ? 0 : Math.min(Math.abs(i - Math.max(playing, 0)), 3) * 0.9}
               />
             </div>
           );
         })}
         {credit && <CreditLine credit={credit} className="pt-2 text-center" />}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <ShareCardDialog
-          startLine={playing}
-          trigger={
-            <Button size="sm" variant="secondary">
-              <Icon name="share" className="size-4" /> Share lyrics
-            </Button>
-          }
-        />
-        <ShiftAll />
-      </div>
+      {variant === "drawer" && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex gap-2">
+            <ShareCardDialog
+              startLine={playing}
+              trigger={
+                <Button size="sm" variant="secondary">
+                  <Icon name="share" className="size-4" /> Share lyrics
+                </Button>
+              }
+            />
+            <VideoDialog
+              startLine={playing}
+              trigger={
+                <Button size="sm" variant="secondary">
+                  <Icon name="video" className="size-4" /> Make a video
+                </Button>
+              }
+            />
+          </div>
+          <ShiftAll />
+        </div>
+      )}
     </div>
   );
+}
+
+/** Apple's "move into place" spring, no bounce, as the nearest CSS curve; and the wave between lines. */
+const SETTLE = { duration: 600, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
+const STAGGER_MS = 35;
+const DEEPEST = 8;
+
+/**
+ * Puts the sung line a third of the way down. The list jumps there and each nearby line then eases in on its own, a
+ * little after the one above it, so the lyrics move as a wave, as in Apple Music. Each starts from where it is on
+ * screen, so a new line arriving mid-move never makes one jump.
+ */
+function follow(list: HTMLDivElement | null, lines: (HTMLDivElement | null)[], playing: number) {
+  const line = lines[playing];
+  if (!list || !line) return;
+  const target = Math.max(0, line.offsetTop + line.offsetHeight / 2 - list.clientHeight * 0.35);
+  const shift = Math.min(target, list.scrollHeight - list.clientHeight) - list.scrollTop;
+  if (Math.abs(shift) < 1) return;
+  list.scrollTop += shift;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  lines.forEach((el, i) => {
+    if (!el || Math.abs(i - playing) > 20) return;
+    const now = new DOMMatrix(getComputedStyle(el).transform).m42;
+    el.getAnimations().forEach((a) => a.cancel());
+    const delay = Math.min(Math.max(i - playing + 1, 0), DEEPEST) * STAGGER_MS;
+    el.animate([{ transform: `translateY(${now + shift}px)` }, { transform: "translateY(0)" }], {
+      ...SETTLE,
+      delay,
+      fill: "backwards",
+    });
+  });
+}
+
+/** Scrolling by hand pauses following and sharpens every line for reading ahead; following comes back after a while. */
+function useReading() {
+  const [active, setActive] = useState(false);
+  const timer = useRef<number>(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const onTouch = () => {
+    setActive(true);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setActive(false), 3000);
+  };
+  return { active, onTouch };
 }
 
 /** Moves every stamp at once, for lyrics that are all a little early or late. Shows how far, since nothing else on screen does. */
@@ -102,13 +172,15 @@ function ShiftAll() {
 
 interface PreviewLineProps {
   line: Line;
+  /** Blur in pixels: lines further from the sung one are softer, as in Apple Music. */
+  blur: number;
   singer?: Singer;
   showSinger: boolean;
   alignEnd: boolean;
   state: "past" | "playing" | "upcoming";
 }
 
-function PreviewLine({ line, singer, showSinger, alignEnd, state }: PreviewLineProps) {
+function PreviewLine({ line, blur, singer, showSinger, alignEnd, state }: PreviewLineProps) {
   const start = line.time ?? firstWordTime(line);
   const main = line.words.map((_, i) => i).filter((i) => !line.words[i].background);
   const background = line.words.map((_, i) => i).filter((i) => line.words[i].background);
@@ -119,7 +191,8 @@ function PreviewLine({ line, singer, showSinger, alignEnd, state }: PreviewLineP
   return (
     <button
       onClick={() => start != null && song.seek(start)}
-      className={`flex w-full flex-col gap-y-0.5 transition-[opacity,scale] duration-300 ease-out ${opacity} ${
+      style={{ filter: blur ? `blur(${blur}px)` : undefined }}
+      className={`flex w-full flex-col gap-y-0.5 transition-[opacity,scale,filter] duration-300 ease-out ${opacity} ${
         alignEnd ? "origin-right items-end text-right" : "origin-left items-start text-left"
       }`}
     >

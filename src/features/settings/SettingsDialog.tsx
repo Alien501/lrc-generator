@@ -1,5 +1,7 @@
 import type { Theme } from "@/lib/theme";
-import { settings, type WordSyncMethod } from "@/models";
+import { formatBytes } from "@/lib/bytes";
+import { SPEECH_MODELS } from "@/lib/speech/catalog";
+import { autoSync, settings, type WordSyncMethod } from "@/models";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { Icon } from "@/components/icons/Icon";
@@ -25,7 +27,12 @@ export function SettingsDialog({ trigger }: { trigger: React.JSX.Element }) {
   const [calibrating, setCalibrating] = useState(false);
 
   return (
-    <Dialog onOpenChange={(open) => !open && setCalibrating(false)}>
+    <Dialog
+      onOpenChange={(open) => {
+        if (open) autoSync.refresh();
+        else setCalibrating(false);
+      }}
+    >
       <DialogTrigger render={trigger} />
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
@@ -91,10 +98,45 @@ export function SettingsDialog({ trigger }: { trigger: React.JSX.Element }) {
                 </Button>
               </Row>
             </Section>
+            <SpeechModels />
           </>
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Languages auto-sync downloaded into this browser, so they can be removed to free the space. */
+function SpeechModels() {
+  const installed = autoSync.use((s) => s.installed);
+  const models = SPEECH_MODELS.filter((m) => installed.has(m.file));
+  if (models.length === 0) return null;
+  const languagesLeft = models.some((m) => !m.voiceDetection);
+  const used = [...installed.values()].reduce((sum, size) => sum + size, 0);
+
+  return (
+    <Section title={`Auto-sync languages · ${formatBytes(used)}`}>
+      {models.map((model) => (
+        <Row
+          key={model.file}
+          title={model.voiceDetection ? "Voice detection" : model.languages.join(", ")}
+          description={
+            model.voiceDetection
+              ? `Needed by every language · ${formatBytes(installed.get(model.file)!)}`
+              : formatBytes(installed.get(model.file)!)
+          }
+        >
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={model.voiceDetection && languagesLeft}
+            onClick={() => autoSync.remove(model)}
+          >
+            Delete
+          </Button>
+        </Row>
+      ))}
+    </Section>
   );
 }
 

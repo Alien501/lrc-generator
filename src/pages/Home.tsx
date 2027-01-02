@@ -7,11 +7,14 @@ import { song } from "@/models";
 export function HomePage() {
   const hasSong = song.use((s) => s.file !== null);
 
-  // With a song the page is a fixed-height workspace: only the lyrics box scrolls.
+  // With a song the page is a fixed-height workspace: only the lyrics box scrolls. While typing on a phone the
+  // keyboard takes half of it, so everything but the player and the box steps aside (`typing:` in index.css).
   if (hasSong) {
     return (
-      <div className="flex h-dvh flex-col bg-page">
-        <HomeHeader />
+      <div className="group/page flex h-dvh flex-col bg-page">
+        <div className="typing:hidden">
+          <HomeHeader />
+        </div>
         <main className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col px-5">
           <Workspace />
         </main>

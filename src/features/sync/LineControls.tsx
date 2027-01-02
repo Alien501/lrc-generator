@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { Button } from "@/components/ui/button";
+import { AutoSyncDialog } from "@/features/autoSync/AutoSyncDialog";
 import { PreviewDrawer } from "@/features/preview/PreviewDrawer";
 import { isBusy } from "@/lib/keys";
+import { cn } from "@/lib/utils";
 import { lyrics, stampTime } from "@/models";
 import { VoiceMenu } from "./VoiceMenu";
 
@@ -11,6 +13,7 @@ const BACK_KEYS = ["ArrowUp", "Numpad5", "Digit5"];
 
 export function LineControls() {
   const atStart = lyrics.use((l) => l.activeLine < 0);
+  const hasText = lyrics.use((l) => l.text.trim().length > 0);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -28,15 +31,29 @@ export function LineControls() {
     <div className="space-y-3">
       <LineTools />
       <div className="flex gap-x-2">
-        <Button
-          variant="secondary"
-          disabled={atStart}
-          onClick={lyrics.prev}
-          title="Move up (↑)"
-          className="size-13 rounded-full"
-        >
-          <Icon name="chevron-up" className="size-6" />
-        </Button>
+        {/* Before the first line, auto-sync takes the place of Back. The dialog stays when the button goes, so it
+            can show how it went. */}
+        <AutoSyncDialog
+          trigger={
+            <Button
+              variant="secondary"
+              className={cn("h-13 rounded-full px-5 text-[15px]", !(atStart && hasText) && "hidden")}
+            >
+              <Icon name="auto-sync" className="size-5" /> Auto-sync
+            </Button>
+          }
+        />
+        {!(atStart && hasText) && (
+          <Button
+            variant="secondary"
+            disabled={atStart}
+            onClick={lyrics.prev}
+            title="Move up (↑)"
+            className="size-13 rounded-full"
+          >
+            <Icon name="chevron-up" className="size-6" />
+          </Button>
+        )}
         <Button
           onClick={() => lyrics.next(stampTime())}
           title="Next line starts now (↓)"

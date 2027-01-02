@@ -54,8 +54,9 @@ export function SiteInfo() {
               Get the Android app
             </h2>
             <p className="max-w-xl text-sm text-muted-foreground">
-              Every song on your phone with its lyrics status. Sync them, or download lyrics for many at once, saved
-              next to your songs or into their tags. Free and open source, from GitHub Releases.
+              Lyrics for whatever Spotify, YouTube Music or any player is playing, on your lock screen and in a
+              home-screen widget. Plus every song on your phone with its lyrics status, and lyrics for many at once.
+              Free and open source, from GitHub Releases.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
